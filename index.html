@@ -345,6 +345,13 @@ textarea{resize:vertical;min-height:84px}
 #vFrame{flex:1;width:100%;border:0;background:#fff}
 #vLoad{position:absolute;top:60px;left:0;right:0;text-align:center;padding:24px;color:var(--muted);pointer-events:none}
 
+/* LOCATION */
+.locbox{border:1px solid var(--line);background:var(--foam);border-radius:14px;padding:12px 14px;margin:12px 0}
+.locbox p{font-size:.88rem;color:var(--muted);margin:4px 0 8px}
+.locbox.ok{background:var(--mint);border-color:var(--emerald)}
+.locbox.bad{background:#fff3d6;border-color:#e8b84a}
+.lochelp{font-size:.84rem;color:var(--ink);line-height:1.45;margin:6px 0 10px}
+.lochelp ol{margin:6px 0 0 18px}
 /* 10b. SECURITY TAB */
 .statrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .stat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 18px;min-width:120px}
@@ -1174,6 +1181,12 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <p style="color:var(--muted)">You are signed in as</p>
     <p style="font-weight:800;font-size:1.1rem" id="cfmWho"></p>
     <div class="idnote"><b>Important:</b> this is your verified student identity. It is sent securely to the committee and used for everything you submit. It cannot be changed here. If it is not you, sign out and sign in with your own student ID.</div>
+    <div class="locbox" id="locBox">
+      <b>📍 Location</b>
+      <p id="locMsg">This committee may need your location. It is only requested when you tap the button.</p>
+      <div class="lochelp" id="locHelp" hidden></div>
+      <div class="row"><button class="btn alt" id="locBtn" type="button">Allow location</button></div>
+    </div>
     <div class="bad" id="cfmBad" hidden></div>
     <div class="err" id="cfmErr"></div>
     <div class="row"><button class="btn alt" data-close>Cancel</button><button class="btn" id="cfmGo">Continue</button></div>
@@ -1880,7 +1893,7 @@ function openViewer(c,u){
   u=safeUrl(u);if(!u)return;
   try{viewerOrigin=new URL(u).origin}catch{viewerOrigin=""}
   $("#vTitle").textContent=c.name;$("#vLoad").style.display="block";
-  $("#vFrame").onload=()=>$("#vLoad").style.display="none";
+  $("#vFrame").onload=()=>{$("#vLoad").style.display="none";locPush()};
   $("#vFrame").src=u;$("#viewer").classList.add("show");document.body.style.overflow="hidden";
   location.hash="viewer";
 }
@@ -2195,7 +2208,7 @@ function openCommittee(c){
   $("#cfmT").textContent=c.name;
   $("#cfmWho").textContent=(stu.name?stu.name+" · ":"")+stu.label;
   $("#cfmErr").textContent="";$("#cfmBad").hidden=true;
-  open("#cfmO");
+  open("#cfmO");locUi(false);
 }
 function showPayMessage(paid,min,full,target,idPrefill,intro,renew){
   target=target||"#cfmBad";
@@ -2375,6 +2388,7 @@ $("#clGo").onclick=async()=>{
 $("#cfmGo").onclick=async()=>{
   const c=cfmC;if(!c)return;
   $("#cfmErr").textContent="Verifying…";$("#cfmBad").hidden=true;
+  if(await locPerm()==="granted")await locGet(c.id);   /* already allowed: no new question for the student */
   const r=await sso("/authorize",{committee_id:c.id});
   $("#cfmErr").textContent="";
   if(r.ok&&r.redirect){close();openViewer(c,r.redirect);return}
@@ -2921,6 +2935,93 @@ $("#rAdd").onclick=async()=>{
   $("#rId").value="";$("#rName").value="";$("#rEmail").value="";
 };
 
+
+/* ===================== LOCATION (browser Geolocation API) =====================
+   - Asked ONLY when the student taps "Allow location".
+   - If the browser already says "granted", the position is read silently (no new prompt).
+   - Handles granted, denied, unavailable, timeout and non-HTTPS.
+   - The open committee receives the result through the safe message bridge below;
+     the committee iframe is also allowed to use geolocation itself (allow="geolocation").  */
+const LOC={status:"prompt",pos:null,at:0};
+const locPlatform=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"ios":/Android/.test(navigator.userAgent)?"android":"desktop";
+async function locPerm(){
+  try{if(navigator.permissions&&navigator.permissions.query){return (await navigator.permissions.query({name:"geolocation"})).state}}catch{}
+  return null;   /* older iOS Safari cannot tell us: we then only ask on a tap */
+}
+function locSaveStatus(status){
+  LOC.status=status;
+  if(!stuToken||!configured)return;
+  fetch(CONFIG.SUPABASE_URL+"/rest/v1/rpc/namsa_save_location_status",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+stuToken},body:JSON.stringify({p_status:status,p_platform:locPlatform()})}).catch(()=>{});
+}
+function locSavePoint(pos,committeeId){
+  if(!stuToken||!configured)return;
+  fetch(CONFIG.SUPABASE_URL+"/rest/v1/rpc/namsa_save_location",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+stuToken},body:JSON.stringify({p_lat:pos.lat,p_lng:pos.lng,p_accuracy:pos.accuracy,p_committee_id:committeeId==null?null:String(committeeId),p_platform:locPlatform()})}).catch(()=>{});
+}
+/* one safe wrapper around navigator.geolocation.getCurrentPosition */
+function locGet(committeeId){
+  return new Promise(resolve=>{
+    if(LOC.pos&&Date.now()-LOC.at<300000)return resolve({ok:true,pos:LOC.pos});          /* reuse a recent position */
+    if(!window.isSecureContext)return resolve({ok:false,reason:"insecure"});              /* geolocation needs https:// */
+    if(!navigator.geolocation)return resolve({ok:false,reason:"unavailable"});
+    navigator.geolocation.getCurrentPosition(
+      p=>{LOC.pos={lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy,ts:p.timestamp};LOC.at=Date.now();locSaveStatus("granted");locSavePoint(LOC.pos,committeeId);resolve({ok:true,pos:LOC.pos})},
+      e=>{const reason=e.code===1?"denied":e.code===2?"unavailable":"timeout";locSaveStatus(reason);resolve({ok:false,reason})},
+      {enableHighAccuracy:false,timeout:15000,maximumAge:300000}
+    );
+  });
+}
+function locHelpHtml(){
+  const k=locPlatform();
+  if(k==="ios")return "Location is turned off for this site. To fix it:<ol><li>Open <b>Settings</b> › <b>Privacy &amp; Security</b> › <b>Location Services</b> and make sure it is <b>On</b>.</li><li>Scroll to <b>Safari Websites</b> (or your browser) and choose <b>While Using the App</b>.</li><li>In Safari tap <b>aA</b> in the address bar › <b>Website Settings</b> › <b>Location</b> › <b>Allow</b>.</li><li>Come back here and tap <b>Allow location</b> again.</li></ol>";
+  if(k==="android")return "Location is turned off for this site. To fix it:<ol><li>Tap the <b>lock icon</b> (or ⋮ menu › <b>Settings</b> › <b>Site settings</b>) next to the address.</li><li>Tap <b>Permissions</b> › <b>Location</b> › <b>Allow</b>.</li><li>Make sure phone <b>Location</b> is on in your quick settings.</li><li>Come back here and tap <b>Allow location</b> again.</li></ol>";
+  return "Location is blocked for this site. To fix it:<ol><li>Click the <b>lock icon</b> (or the location icon) at the left of the address bar.</li><li>Set <b>Location</b> to <b>Allow</b>.</li><li>Reload the page if asked, then tap <b>Allow location</b> again.</li></ol>";
+}
+/* paint the Location box in the open-committee pop-up */
+function locPaint(status,note){
+  const box=$("#locBox"),msg=$("#locMsg"),help=$("#locHelp"),btn=$("#locBtn");if(!box)return;
+  box.className="locbox"+(status==="granted"?" ok":(status==="prompt"?"":" bad"));
+  help.hidden=true;btn.hidden=false;btn.textContent="Allow location";
+  const T={
+    granted:"✅ Location is on. Thank you.",
+    prompt:"This committee may need your location. It is only requested when you tap the button.",
+    denied:"Location is blocked. The committee will still open, but some features may not work until you allow it.",
+    unavailable:"Your device could not find its location. Check that Location / GPS is on, then try again.",
+    timeout:"Finding your location took too long. Move to a spot with better signal and try again.",
+    insecure:"Location only works on a secure (https://) page. Please open the site from its https:// address."
+  };
+  msg.textContent=note||T[status]||T.prompt;
+  if(status==="granted")btn.hidden=true;
+  if(status==="denied"){help.innerHTML=locHelpHtml();help.hidden=false;btn.textContent="I have allowed it, try again"}
+  if(status==="timeout"||status==="unavailable")btn.textContent="Try again";
+  if(status==="insecure")btn.hidden=true;
+}
+/* when the pop-up opens: never ask. Only read the current state (and read silently if already granted). */
+async function locUi(){
+  if(!window.isSecureContext)return locPaint("insecure");
+  const st=await locPerm();
+  if(st==="granted"){locPaint("granted","Checking your location…");const r=await locGet(cfmC&&cfmC.id);return locPaint(r.ok?"granted":r.reason)}
+  if(st==="denied")return locPaint("denied");
+  locPaint(LOC.pos?"granted":"prompt");
+}
+/* the student taps "Allow location" */
+$("#locBtn").onclick=async()=>{
+  const btn=$("#locBtn");btn.disabled=true;$("#locMsg").textContent="Waiting for your answer… choose Allow in the box your browser shows.";
+  const r=await locGet(cfmC&&cfmC.id);
+  btn.disabled=false;
+  locPaint(r.ok?"granted":r.reason);
+};
+/* message the committee page receives */
+async function locForCommittee(){
+  const st=await locPerm();
+  if(st==="granted"&&!LOC.pos)await locGet(cfmC&&cfmC.id);
+  if(LOC.pos&&Date.now()-LOC.at<600000)return{type:"namsa-location",status:"granted",lat:LOC.pos.lat,lng:LOC.pos.lng,accuracy:LOC.pos.accuracy,ts:LOC.pos.ts};
+  return{type:"namsa-location",status:st==="denied"?"denied":(window.isSecureContext?LOC.status:"insecure")};
+}
+function locPush(){
+  if(!viewerOrigin)return;
+  locForCommittee().then(m=>{try{$("#vFrame").contentWindow.postMessage(m,viewerOrigin)}catch{}});
+}
+
 /* ---- identity messages between the portal and the open committee ----
    The committee asks "who is signed in here?" and signs the student out if the answer differs from
    the identity of its own session. Only the committee page we opened (and its origin) is answered. */
@@ -2928,6 +3029,7 @@ addEventListener("message",e=>{
   const fr=$("#vFrame");
   if(!fr||!e.data||e.source!==fr.contentWindow||e.origin!==viewerOrigin)return;
   if(e.data.type==="namsa-whoami"&&stu)e.source.postMessage({type:"namsa-identity",id:stu.id,label:stu.label},e.origin);
+  if(e.data.type==="namsa-location-request")locForCommittee().then(m=>e.source.postMessage(m,e.origin));
   if(e.data.type==="namsa-identity-mismatch"||e.data.type==="namsa-blocked"){
     closeViewer();
     if(location.hash==="#viewer")history.replaceState(null,"",location.pathname+location.search);
