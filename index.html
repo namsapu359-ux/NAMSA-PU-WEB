@@ -1240,6 +1240,19 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
 <div class="toast" id="toast"></div>
 
 <script>
+/* ---- three running stars: shows while anything you tapped is still working ---- */
+(function(){
+ const css=document.createElement('style');
+ css.textContent='#starbar{position:fixed;top:12px;left:50%;transform:translate(-50%,-90px);background:rgba(20,22,34,.9);color:#ffd23d;padding:8px 18px;border-radius:999px;font-size:18px;display:flex;gap:8px;z-index:2147483647;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}#starbar.on{opacity:1;transform:translate(-50%,0)}#starbar i{font-style:normal;display:inline-block;animation:starrun .9s ease-in-out infinite}#starbar i:nth-child(2){animation-delay:.15s}#starbar i:nth-child(3){animation-delay:.3s}@keyframes starrun{0%,80%,100%{transform:translateY(0) scale(.8);opacity:.45}40%{transform:translateY(-7px) scale(1.25);opacity:1}}@media (prefers-reduced-motion:reduce){#starbar i{animation:none;opacity:1}}';
+ document.head.appendChild(css);
+ const el=document.createElement('div');el.id='starbar';el.setAttribute('role','status');el.setAttribute('aria-label','Working');el.innerHTML='<i>\u2605</i><i>\u2605</i><i>\u2605</i>';
+ document.body.appendChild(el);
+ let n=0,t=0,fs=0;
+ window.__busy=d=>{n=Math.max(0,n+d);clearTimeout(t);clearTimeout(fs);
+  if(n>0){t=setTimeout(()=>el.classList.add('on'),120);fs=setTimeout(()=>{n=0;el.classList.remove('on')},60000)}else el.classList.remove('on')};
+ const f=window.fetch;
+ if(f)window.fetch=function(){window.__busy(1);let p;try{p=f.apply(this,arguments)}catch(e){window.__busy(-1);throw e}return p.finally(()=>window.__busy(-1))};
+})();
 /* ============== CONFIGURATION: paste your EXISTING Supabase project values ============== */
 const CONFIG = {
   SUPABASE_URL: "https://flairlkjrrojaigunqiq.supabase.co",          // e.g. https://abcdxyz.supabase.co
