@@ -1905,8 +1905,9 @@ $("#pSave").onclick=async()=>{
 function openViewer(c,u){
   u=safeUrl(u);if(!u)return;
   try{viewerOrigin=new URL(u).origin}catch{viewerOrigin=""}
+  curViewC=c;
   $("#vTitle").textContent=c.name;$("#vLoad").style.display="block";
-  $("#vFrame").onload=()=>{$("#vLoad").style.display="none";locPush()};
+  $("#vFrame").onload=()=>{$("#vLoad").style.display="none";locPush();attPush()};
   $("#vFrame").src=u;$("#viewer").classList.add("show");document.body.style.overflow="hidden";
   location.hash="viewer";
 }
@@ -1925,6 +1926,50 @@ $("#vBack").onclick=()=>{
   setTimeout(()=>{const el=$("#committees");if(el)el.scrollIntoView()},80);
 };
 window.addEventListener("hashchange",()=>{if(location.hash!=="#viewer")closeViewer()});
+
+/* ===== QR attendance: a student scans the course rep's QR code =====
+   The QR opens this site with ?att=<one-minute token>&c=<committee id>.
+   The student signs in and the usual dues check runs (pay first if dues are not enough),
+   then the committee opens and receives the token to mark attendance. */
+let pendingAtt=null,curViewC=null;
+(function(){
+  try{
+    const u=new URLSearchParams(location.search),t=u.get("att"),c=u.get("c");
+    if(t&&c&&t.length<80&&c.length<80){
+      pendingAtt={t,c:String(c),at:Date.now()};
+      sessionStorage.setItem("namsa_att",JSON.stringify(pendingAtt));
+      history.replaceState(null,"",location.pathname+location.hash);
+    }else{
+      const v=JSON.parse(sessionStorage.getItem("namsa_att")||"null");
+      if(v&&Date.now()-v.at<6e5)pendingAtt=v;else sessionStorage.removeItem("namsa_att");
+    }
+  }catch{}
+})();
+function attPush(){
+  if(!viewerOrigin||!curViewC)return;
+  const fr=$("#vFrame");if(!fr||!fr.contentWindow)return;
+  const base=location.origin+location.pathname.replace(/[^\/]*$/,"");
+  try{fr.contentWindow.postMessage({type:"namsa-portal",url:base,cid:String(curViewC.id)},viewerOrigin)}catch{}
+  if(pendingAtt&&String(curViewC.id)===pendingAtt.c){
+    const send=()=>{if(!pendingAtt)return;try{fr.contentWindow.postMessage({type:"namsa-attend",token:pendingAtt.t,sid:stu?stu.id:""},viewerOrigin)}catch{}};
+    send();setTimeout(send,1200);setTimeout(send,3000);setTimeout(send,6000);
+  }
+}
+(function attStart(){
+  if(!pendingAtt)return;
+  let tries=0;
+  const iv=setInterval(()=>{
+    tries++;
+    if(!pendingAtt){clearInterval(iv);return}
+    if(list&&list.length){
+      clearInterval(iv);
+      const c=list.find(x=>String(x.id)===pendingAtt.c);
+      if(!c){toast("This QR code does not belong to a committee on this site.");pendingAtt=null;try{sessionStorage.removeItem("namsa_att")}catch{}return}
+      toast("Attendance scan received. Sign in, and pay your dues if asked, to continue.");
+      openCommittee(c);
+    }else if(tries>60){clearInterval(iv);toast("Could not load the committees. Please scan the QR code again.")}
+  },500);
+})();
 
 /* ---- branding, front-page pictures, vitals ---- */
 const reduced=false;   /* always animate, even when the laptop has system animations turned off */
@@ -3043,6 +3088,7 @@ addEventListener("message",e=>{
   if(!fr||!e.data||e.source!==fr.contentWindow||e.origin!==viewerOrigin)return;
   if(e.data.type==="namsa-whoami"&&stu)e.source.postMessage({type:"namsa-identity",id:stu.id,label:stu.label},e.origin);
   if(e.data.type==="namsa-location-request")locForCommittee().then(m=>e.source.postMessage(m,e.origin));
+  if(e.data.type==="namsa-attend-ack"){pendingAtt=null;try{sessionStorage.removeItem("namsa_att")}catch{}}
   if(e.data.type==="namsa-identity-mismatch"||e.data.type==="namsa-blocked"){
     closeViewer();
     if(location.hash==="#viewer")history.replaceState(null,"",location.pathname+location.search);
