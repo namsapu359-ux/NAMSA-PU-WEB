@@ -2267,6 +2267,8 @@ function openCommittee(c){
   $("#cfmWho").textContent=(stu.name?stu.name+" · ":"")+stu.label;
   $("#cfmErr").textContent="";$("#cfmBad").hidden=true;
   open("#cfmO");locUi(false);
+  /* arrived by scanning the course rep's QR code: go straight on (dues check, then the committee opens by itself) */
+  if(pendingAtt&&String(c.id)===pendingAtt.c){$("#cfmErr").textContent="Checking your dues…";setTimeout(()=>{if(cfmC&&cfmC.id===c.id)$("#cfmGo").click()},300)}
 }
 function showPayMessage(paid,min,full,target,idPrefill,intro,renew){
   target=target||"#cfmBad";
