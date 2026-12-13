@@ -17,6 +17,10 @@
 <link rel="canonical" href="https://namsapu.com/">
 
 <!-- icons: the official NAMSA-PU logo -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 
@@ -62,7 +66,12 @@
         "NAMSA PU"
       ],
       "url": "https://namsapu.com/",
-      "logo": "https://namsapu.com/favicon.png",
+      "description": "The Nursing and Midwifery Students’ Association of Pentecost University (NAMSA-PU), established in 2017. Motto: Empowered to Care.",
+      "slogan": "Empowered to Care",
+      "foundingDate": "2017",
+      "parentOrganization": {"@type": "CollegeOrUniversity", "name": "Pentecost University"},
+      "logo": {"@type": "ImageObject", "@id": "https://namsapu.com/#logo", "url": "https://namsapu.com/logo.png", "contentUrl": "https://namsapu.com/logo.png", "width": 512, "height": 512, "caption": "Official logo of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU)"},
+      "image": "https://namsapu.com/logo.png",
       "email": "namsapu359@gmail.com",
       "telephone": "+233209684674",
       "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "email": "namsapu359@gmail.com", "telephone": "+233209684674", "availableLanguage": "English"}
@@ -345,13 +354,6 @@ textarea{resize:vertical;min-height:84px}
 #vFrame{flex:1;width:100%;border:0;background:#fff}
 #vLoad{position:absolute;top:60px;left:0;right:0;text-align:center;padding:24px;color:var(--muted);pointer-events:none}
 
-/* LOCATION */
-.locbox{border:1px solid var(--line);background:var(--foam);border-radius:14px;padding:12px 14px;margin:12px 0}
-.locbox p{font-size:.88rem;color:var(--muted);margin:4px 0 8px}
-.locbox.ok{background:var(--mint);border-color:var(--emerald)}
-.locbox.bad{background:#fff3d6;border-color:#e8b84a}
-.lochelp{font-size:.84rem;color:var(--ink);line-height:1.45;margin:6px 0 10px}
-.lochelp ol{margin:6px 0 0 18px}
 /* 10b. SECURITY TAB */
 .statrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .stat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 18px;min-width:120px}
@@ -653,7 +655,6 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
         </div>
         <div class="stats">
           <div><b id="stC">0</b><span>Committees</span></div>
-          <div><b id="stL">0</b><span>Current leaders</span></div>
           <div><b>24/7</b><span>Online</span></div>
         </div>
       </div>
@@ -1181,12 +1182,6 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <p style="color:var(--muted)">You are signed in as</p>
     <p style="font-weight:800;font-size:1.1rem" id="cfmWho"></p>
     <div class="idnote"><b>Important:</b> this is your verified student identity. It is sent securely to the committee and used for everything you submit. It cannot be changed here. If it is not you, sign out and sign in with your own student ID.</div>
-    <div class="locbox" id="locBox">
-      <b>📍 Location</b>
-      <p id="locMsg">This committee may need your location. It is only requested when you tap the button.</p>
-      <div class="lochelp" id="locHelp" hidden></div>
-      <div class="row"><button class="btn alt" id="locBtn" type="button">Allow location</button></div>
-    </div>
     <div class="bad" id="cfmBad" hidden></div>
     <div class="err" id="cfmErr"></div>
     <div class="row"><button class="btn alt" data-close>Cancel</button><button class="btn" id="cfmGo">Continue</button></div>
@@ -1240,19 +1235,6 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
 <div class="toast" id="toast"></div>
 
 <script>
-/* ---- three running stars: shows while anything you tapped is still working ---- */
-(function(){
- const css=document.createElement('style');
- css.textContent='#starbar{position:fixed;top:50%;left:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(20,22,34,.82);z-index:2147483647;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.3)}#starbar.on{opacity:1;transform:scale(1)}#starbar .orb{position:absolute;inset:0;animation:starspin 1.1s linear infinite}#starbar i{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;font-style:normal;font-size:20px;line-height:22px;text-align:center;color:#ffd23d}#starbar i:nth-child(1){transform:rotate(0deg) translateY(-28px)}#starbar i:nth-child(2){transform:rotate(120deg) translateY(-28px)}#starbar i:nth-child(3){transform:rotate(240deg) translateY(-28px)}@keyframes starspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#starbar .orb{animation-duration:3s}}';
- document.head.appendChild(css);
- const el=document.createElement('div');el.id='starbar';el.setAttribute('role','status');el.setAttribute('aria-label','Working');el.innerHTML='<div class="orb"><i>\u2605</i><i>\u2605</i><i>\u2605</i></div>';
- document.body.appendChild(el);
- let n=0,t=0,fs=0;
- window.__busy=d=>{n=Math.max(0,n+d);clearTimeout(t);clearTimeout(fs);
-  if(n>0){t=setTimeout(()=>el.classList.add('on'),120);fs=setTimeout(()=>{n=0;el.classList.remove('on')},60000)}else el.classList.remove('on')};
- const f=window.fetch;
- if(f)window.fetch=function(){window.__busy(1);let p;try{p=f.apply(this,arguments)}catch(e){window.__busy(-1);throw e}return p.finally(()=>window.__busy(-1))};
-})();
 /* ============== CONFIGURATION: paste your EXISTING Supabase project values ============== */
 const CONFIG = {
   SUPABASE_URL: "https://flairlkjrrojaigunqiq.supabase.co",          // e.g. https://abcdxyz.supabase.co
@@ -1492,7 +1474,6 @@ const yearsOf=()=>[...new Set(people.filter(p=>p.role!=="patron"&&p.year_label&&
 
 function renderPeople(){
   const years=yearsOf(),cur=years[0]||"";
-  const sl=$("#stL");if(sl)sl.textContent=people.filter(p=>!p.archived&&(p.role==="patron"||p.year_label===cur)).length;
   const staff=people.filter(p=>p.role!=="patron");
   const live=staff.filter(p=>!p.archived&&p.year_label===cur);
   const past=staff.filter(p=>p.archived||p.year_label!==cur);
@@ -1504,7 +1485,7 @@ function renderPeople(){
   /* 2. tabs: Current executives | Appointees | Past executives */
   const tabs=[["appointees","Appointees",ap.length],["past","Past executives",past.length]];
   if(leaderTab==="current")leaderTab="appointees";   /* current executives already slide at the top, so they are not repeated here */
-  h+=`<div class="ltabs" role="tablist">${tabs.map(([k,t,n])=>`<button type="button" role="tab" class="ltab ${leaderTab===k?"on":""}" data-ltab="${k}" aria-selected="${leaderTab===k}">${t}<span>${n}</span></button>`).join("")}</div>`;
+  h+=`<div class="ltabs" role="tablist">${tabs.map(([k,t,n])=>`<button type="button" role="tab" class="ltab ${leaderTab===k?"on":""}" data-ltab="${k}" aria-selected="${leaderTab===k}">${t}</button>`).join("")}</div>`;
   const apHtml=ap.length?`<div class="ppl">${ap.map(p=>person(p,true)).join("")}</div>`:'<div class="empty">Appointees will appear here once they are added.</div>';
   let pastHtml;
   if(past.length){
@@ -1905,9 +1886,8 @@ $("#pSave").onclick=async()=>{
 function openViewer(c,u){
   u=safeUrl(u);if(!u)return;
   try{viewerOrigin=new URL(u).origin}catch{viewerOrigin=""}
-  curViewC=c;
   $("#vTitle").textContent=c.name;$("#vLoad").style.display="block";
-  $("#vFrame").onload=()=>{$("#vLoad").style.display="none";locPush();attPush()};
+  $("#vFrame").onload=()=>$("#vLoad").style.display="none";
   $("#vFrame").src=u;$("#viewer").classList.add("show");document.body.style.overflow="hidden";
   location.hash="viewer";
 }
@@ -1926,50 +1906,6 @@ $("#vBack").onclick=()=>{
   setTimeout(()=>{const el=$("#committees");if(el)el.scrollIntoView()},80);
 };
 window.addEventListener("hashchange",()=>{if(location.hash!=="#viewer")closeViewer()});
-
-/* ===== QR attendance: a student scans the course rep's QR code =====
-   The QR opens this site with ?att=<one-minute token>&c=<committee id>.
-   The student signs in and the usual dues check runs (pay first if dues are not enough),
-   then the committee opens and receives the token to mark attendance. */
-let pendingAtt=null,curViewC=null;
-(function(){
-  try{
-    const u=new URLSearchParams(location.search),t=u.get("att"),c=u.get("c");
-    if(t&&c&&t.length<80&&c.length<80){
-      pendingAtt={t,c:String(c),at:Date.now()};
-      sessionStorage.setItem("namsa_att",JSON.stringify(pendingAtt));
-      history.replaceState(null,"",location.pathname+location.hash);
-    }else{
-      const v=JSON.parse(sessionStorage.getItem("namsa_att")||"null");
-      if(v&&Date.now()-v.at<6e5)pendingAtt=v;else sessionStorage.removeItem("namsa_att");
-    }
-  }catch{}
-})();
-function attPush(){
-  if(!viewerOrigin||!curViewC)return;
-  const fr=$("#vFrame");if(!fr||!fr.contentWindow)return;
-  const base=location.origin+location.pathname.replace(/[^\/]*$/,"");
-  try{fr.contentWindow.postMessage({type:"namsa-portal",url:base,cid:String(curViewC.id)},viewerOrigin)}catch{}
-  if(pendingAtt&&String(curViewC.id)===pendingAtt.c){
-    const send=()=>{if(!pendingAtt)return;try{fr.contentWindow.postMessage({type:"namsa-attend",token:pendingAtt.t,sid:stu?stu.id:""},viewerOrigin)}catch{}};
-    send();setTimeout(send,1200);setTimeout(send,3000);setTimeout(send,6000);
-  }
-}
-(function attStart(){
-  if(!pendingAtt)return;
-  let tries=0;
-  const iv=setInterval(()=>{
-    tries++;
-    if(!pendingAtt){clearInterval(iv);return}
-    if(list&&list.length){
-      clearInterval(iv);
-      const c=list.find(x=>String(x.id)===pendingAtt.c);
-      if(!c){toast("This QR code does not belong to a committee on this site.");pendingAtt=null;try{sessionStorage.removeItem("namsa_att")}catch{}return}
-      toast("Attendance scan received. Sign in, and pay your dues if asked, to continue.");
-      openCommittee(c);
-    }else if(tries>60){clearInterval(iv);toast("Could not load the committees. Please scan the QR code again.")}
-  },500);
-})();
 
 /* ---- branding, front-page pictures, vitals ---- */
 const reduced=false;   /* always animate, even when the laptop has system animations turned off */
@@ -2266,9 +2202,7 @@ function openCommittee(c){
   $("#cfmT").textContent=c.name;
   $("#cfmWho").textContent=(stu.name?stu.name+" · ":"")+stu.label;
   $("#cfmErr").textContent="";$("#cfmBad").hidden=true;
-  open("#cfmO");locUi(false);
-  /* arrived by scanning the course rep's QR code: go straight on (dues check, then the committee opens by itself) */
-  if(pendingAtt&&String(c.id)===pendingAtt.c){$("#cfmErr").textContent="Checking your dues…";setTimeout(()=>{if(cfmC&&cfmC.id===c.id)$("#cfmGo").click()},300)}
+  open("#cfmO");
 }
 function showPayMessage(paid,min,full,target,idPrefill,intro,renew){
   target=target||"#cfmBad";
@@ -2448,7 +2382,6 @@ $("#clGo").onclick=async()=>{
 $("#cfmGo").onclick=async()=>{
   const c=cfmC;if(!c)return;
   $("#cfmErr").textContent="Verifying…";$("#cfmBad").hidden=true;
-  if(await locPerm()==="granted")await locGet(c.id);   /* already allowed: no new question for the student */
   const r=await sso("/authorize",{committee_id:c.id});
   $("#cfmErr").textContent="";
   if(r.ok&&r.redirect){close();openViewer(c,r.redirect);return}
@@ -2995,93 +2928,6 @@ $("#rAdd").onclick=async()=>{
   $("#rId").value="";$("#rName").value="";$("#rEmail").value="";
 };
 
-
-/* ===================== LOCATION (browser Geolocation API) =====================
-   - Asked ONLY when the student taps "Allow location".
-   - If the browser already says "granted", the position is read silently (no new prompt).
-   - Handles granted, denied, unavailable, timeout and non-HTTPS.
-   - The open committee receives the result through the safe message bridge below;
-     the committee iframe is also allowed to use geolocation itself (allow="geolocation").  */
-const LOC={status:"prompt",pos:null,at:0};
-const locPlatform=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"ios":/Android/.test(navigator.userAgent)?"android":"desktop";
-async function locPerm(){
-  try{if(navigator.permissions&&navigator.permissions.query){return (await navigator.permissions.query({name:"geolocation"})).state}}catch{}
-  return null;   /* older iOS Safari cannot tell us: we then only ask on a tap */
-}
-function locSaveStatus(status){
-  LOC.status=status;
-  if(!stuToken||!configured)return;
-  fetch(CONFIG.SUPABASE_URL+"/rest/v1/rpc/namsa_save_location_status",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+stuToken},body:JSON.stringify({p_status:status,p_platform:locPlatform()})}).catch(()=>{});
-}
-function locSavePoint(pos,committeeId){
-  if(!stuToken||!configured)return;
-  fetch(CONFIG.SUPABASE_URL+"/rest/v1/rpc/namsa_save_location",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+stuToken},body:JSON.stringify({p_lat:pos.lat,p_lng:pos.lng,p_accuracy:pos.accuracy,p_committee_id:committeeId==null?null:String(committeeId),p_platform:locPlatform()})}).catch(()=>{});
-}
-/* one safe wrapper around navigator.geolocation.getCurrentPosition */
-function locGet(committeeId){
-  return new Promise(resolve=>{
-    if(LOC.pos&&Date.now()-LOC.at<300000)return resolve({ok:true,pos:LOC.pos});          /* reuse a recent position */
-    if(!window.isSecureContext)return resolve({ok:false,reason:"insecure"});              /* geolocation needs https:// */
-    if(!navigator.geolocation)return resolve({ok:false,reason:"unavailable"});
-    navigator.geolocation.getCurrentPosition(
-      p=>{LOC.pos={lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy,ts:p.timestamp};LOC.at=Date.now();locSaveStatus("granted");locSavePoint(LOC.pos,committeeId);resolve({ok:true,pos:LOC.pos})},
-      e=>{const reason=e.code===1?"denied":e.code===2?"unavailable":"timeout";locSaveStatus(reason);resolve({ok:false,reason})},
-      {enableHighAccuracy:false,timeout:15000,maximumAge:300000}
-    );
-  });
-}
-function locHelpHtml(){
-  const k=locPlatform();
-  if(k==="ios")return "Location is turned off for this site. To fix it:<ol><li>Open <b>Settings</b> › <b>Privacy &amp; Security</b> › <b>Location Services</b> and make sure it is <b>On</b>.</li><li>Scroll to <b>Safari Websites</b> (or your browser) and choose <b>While Using the App</b>.</li><li>In Safari tap <b>aA</b> in the address bar › <b>Website Settings</b> › <b>Location</b> › <b>Allow</b>.</li><li>Come back here and tap <b>Allow location</b> again.</li></ol>";
-  if(k==="android")return "Location is turned off for this site. To fix it:<ol><li>Tap the <b>lock icon</b> (or ⋮ menu › <b>Settings</b> › <b>Site settings</b>) next to the address.</li><li>Tap <b>Permissions</b> › <b>Location</b> › <b>Allow</b>.</li><li>Make sure phone <b>Location</b> is on in your quick settings.</li><li>Come back here and tap <b>Allow location</b> again.</li></ol>";
-  return "Location is blocked for this site. To fix it:<ol><li>Click the <b>lock icon</b> (or the location icon) at the left of the address bar.</li><li>Set <b>Location</b> to <b>Allow</b>.</li><li>Reload the page if asked, then tap <b>Allow location</b> again.</li></ol>";
-}
-/* paint the Location box in the open-committee pop-up */
-function locPaint(status,note){
-  const box=$("#locBox"),msg=$("#locMsg"),help=$("#locHelp"),btn=$("#locBtn");if(!box)return;
-  box.className="locbox"+(status==="granted"?" ok":(status==="prompt"?"":" bad"));
-  help.hidden=true;btn.hidden=false;btn.textContent="Allow location";
-  const T={
-    granted:"✅ Location is on. Thank you.",
-    prompt:"This committee may need your location. It is only requested when you tap the button.",
-    denied:"Location is blocked. The committee will still open, but some features may not work until you allow it.",
-    unavailable:"Your device could not find its location. Check that Location / GPS is on, then try again.",
-    timeout:"Finding your location took too long. Move to a spot with better signal and try again.",
-    insecure:"Location only works on a secure (https://) page. Please open the site from its https:// address."
-  };
-  msg.textContent=note||T[status]||T.prompt;
-  if(status==="granted")btn.hidden=true;
-  if(status==="denied"){help.innerHTML=locHelpHtml();help.hidden=false;btn.textContent="I have allowed it, try again"}
-  if(status==="timeout"||status==="unavailable")btn.textContent="Try again";
-  if(status==="insecure")btn.hidden=true;
-}
-/* when the pop-up opens: never ask. Only read the current state (and read silently if already granted). */
-async function locUi(){
-  if(!window.isSecureContext)return locPaint("insecure");
-  const st=await locPerm();
-  if(st==="granted"){locPaint("granted","Checking your location…");const r=await locGet(cfmC&&cfmC.id);return locPaint(r.ok?"granted":r.reason)}
-  if(st==="denied")return locPaint("denied");
-  locPaint(LOC.pos?"granted":"prompt");
-}
-/* the student taps "Allow location" */
-$("#locBtn").onclick=async()=>{
-  const btn=$("#locBtn");btn.disabled=true;$("#locMsg").textContent="Waiting for your answer… choose Allow in the box your browser shows.";
-  const r=await locGet(cfmC&&cfmC.id);
-  btn.disabled=false;
-  locPaint(r.ok?"granted":r.reason);
-};
-/* message the committee page receives */
-async function locForCommittee(){
-  const st=await locPerm();
-  if(st==="granted"&&!LOC.pos)await locGet(cfmC&&cfmC.id);
-  if(LOC.pos&&Date.now()-LOC.at<600000)return{type:"namsa-location",status:"granted",lat:LOC.pos.lat,lng:LOC.pos.lng,accuracy:LOC.pos.accuracy,ts:LOC.pos.ts};
-  return{type:"namsa-location",status:st==="denied"?"denied":(window.isSecureContext?LOC.status:"insecure")};
-}
-function locPush(){
-  if(!viewerOrigin)return;
-  locForCommittee().then(m=>{try{$("#vFrame").contentWindow.postMessage(m,viewerOrigin)}catch{}});
-}
-
 /* ---- identity messages between the portal and the open committee ----
    The committee asks "who is signed in here?" and signs the student out if the answer differs from
    the identity of its own session. Only the committee page we opened (and its origin) is answered. */
@@ -3089,8 +2935,6 @@ addEventListener("message",e=>{
   const fr=$("#vFrame");
   if(!fr||!e.data||e.source!==fr.contentWindow||e.origin!==viewerOrigin)return;
   if(e.data.type==="namsa-whoami"&&stu)e.source.postMessage({type:"namsa-identity",id:stu.id,label:stu.label},e.origin);
-  if(e.data.type==="namsa-location-request")locForCommittee().then(m=>e.source.postMessage(m,e.origin));
-  if(e.data.type==="namsa-attend-ack"){pendingAtt=null;try{sessionStorage.removeItem("namsa_att")}catch{}}
   if(e.data.type==="namsa-identity-mismatch"||e.data.type==="namsa-blocked"){
     closeViewer();
     if(location.hash==="#viewer")history.replaceState(null,"",location.pathname+location.search);
