@@ -82,6 +82,7 @@
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "Pentecost University",
+        "postalCode": "PO Box 001",
         "addressLocality": "Accra",
         "addressCountry": "GH"
       },
@@ -374,6 +375,27 @@ textarea{resize:vertical;min-height:84px}
 .locbox.bad{background:#fff3d6;border-color:#e8b84a}
 .lochelp{font-size:.84rem;color:var(--ink);line-height:1.45;margin:6px 0 10px}
 .lochelp ol{margin:6px 0 0 18px}
+/* NAMSA ARCHIVES */
+#arcBoxes h3{margin:26px 0 12px;font-size:1.05rem;color:var(--ink)}
+.arc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.arc-box{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--line);border-top:4px solid #1f7a3d;border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(12,58,102,.08);transition:transform .15s,box-shadow .15s;min-height:150px}
+.arc-box:hover,.arc-box:focus-visible{transform:translateY(-3px);box-shadow:0 12px 26px rgba(12,58,102,.16);outline:2px solid #1f7a3d}
+.arc-box .ic{width:42px;height:50px;border-radius:6px;background:linear-gradient(#e7f5ec,#cfe9d8);border:1px solid #9cc9ab;display:grid;place-items:center;font-size:.72rem;font-weight:800;color:#1f7a3d}
+.arc-box b{font-size:1rem;color:var(--ink);line-height:1.25}
+.arc-box .am{font-size:.8rem;color:#1f7a3d;font-weight:700}
+.arc-box p{margin:0;font-size:.84rem;color:var(--muted);line-height:1.4}
+.arc-box .go{margin-top:auto;font-size:.8rem;font-weight:700;color:#1f7a3d}
+#arcReader{position:fixed;inset:0;z-index:99990;background:#0b1f17;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#arcReader[hidden]{display:none}
+.arc-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#12382a;color:#fff}
+.arc-t{flex:1;min-width:0;display:flex;flex-direction:column}.arc-t b{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.arc-t span{font-size:.75rem;opacity:.8}
+#arcX,#arcDl{all:unset;cursor:pointer;background:#fff;color:#12382a;font-weight:700;font-size:.82rem;padding:8px 14px;border-radius:10px}
+#arcDl{background:#ffd23d}
+.arc-body{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px;-webkit-overflow-scrolling:touch}
+.arc-body canvas{max-width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;-webkit-touch-callout:none}
+.arc-msg{color:#cfe9d8;margin:40px 0;text-align:center}
+.arc-foot{text-align:center;font-size:.72rem;color:#9cc9ab;padding:6px;background:#12382a}
+@media print{#arcReader{display:none!important}}
 /* hero crest: the official full-colour logo */
 .herocrest{margin:24px auto 4px;width:clamp(150px,30vw,240px)}
 @media (min-width:900px){.herocrest{margin-left:0}}
@@ -650,6 +672,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
       <a href="#" id="navStore">Store</a>
       <a href="#leadership">Leadership</a>
       <a href="#committees">Committees</a>
+         <a href="#archives">NAMSA Archives</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
       <button id="navStu">Student sign in</button>
@@ -754,6 +777,13 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
       <div class="tile"><div class="tic">📱</div><b>Works everywhere</b><p>Use the portal on your phone, tablet or computer.</p></div>
     </div>
   </section>
+<section id="archives" class="band">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">Our history and records</span><h2>NAMSA Archives</h2>
+      <p>The history of NAMSA-PU and the end-of-term report of every administration: what it achieved, what was still in progress, and what the next administration should expect. Tap a box to read it.</p></div>
+    <div id="arcBoxes"></div>
+  </div>
+</section>
 </main>
 
 <section id="contactSec" hidden>
@@ -766,8 +796,9 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
 <footer>
   <div class="wrap fgrid">
     <div><div id="fLogo"></div><h4>NAMSA-PU Official Website</h4><p>The official website of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU).</p></div>
-    <div><h4>Explore</h4><a href="#home">Home</a><a href="#leadership">Leadership</a><a href="#committees">Committees</a><a href="#about">About</a><a href="#contact">Contact</a></div>
-    <div id="contact"><h4>Contact us</h4><a href="mailto:namsapu359@gmail.com">✉ namsapu359@gmail.com</a><a href="tel:+233209684674">📞 0209684674</a><address style="font-style:normal;margin-top:8px;opacity:.92">📍 Pentecost University, Accra, Ghana</address></div>
+    <div><h4>Explore</h4><a href="#home">Home</a><a href="#leadership">Leadership</a><a href="#committees">Committees</a>
+         <a href="#archives">NAMSA Archives</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+    <div id="contact"><h4>Contact us</h4><a href="mailto:namsapu359@gmail.com">✉ namsapu359@gmail.com</a><a href="tel:+233209684674">📞 0209684674</a><address style="font-style:normal;margin-top:8px;opacity:.92">📍 Pentecost University, PO Box 001, Accra, Ghana</address></div>
     <div><a href="#" id="fAdmin" aria-label="Admin login" title="Admin login" style="display:inline-block;font-size:1.6rem;line-height:1;padding:6px 12px">.</a></div>
   </div>
   <div class="wrap copy">© <span id="yr"></span> NAMSA-PU. All rights reserved.<br>This website was created and developed by <b>Anim Emmanuel</b> · <a href="tel:+233209684674" style="color:inherit">📞 0209684674</a></div>
@@ -784,6 +815,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <div class="adm-tabs" id="admTabs">
       <button data-tab="committees" class="on">Committees</button>
       <button data-tab="leadership">Leadership</button>
+         <button data-tab="archives">Archives</button>
       <button data-tab="pictures">Website</button>
       <button data-tab="activities">Activities</button>
       <button data-tab="news">Announcements</button>
@@ -914,7 +946,24 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
       <div class="panel"><div id="ctList"></div></div>
     </div>
 
-    <div class="atab" id="tab-news">
+    <div class="atab" id="tab-archives">
+         <div class="panel">
+           <div class="adm-top"><div><h2>NAMSA Archives</h2><p style="color:var(--muted)">Upload a PDF of 150 KB or less. Visitors can only read it on the website; only admins can download it. Use one PDF for the history of NAMSA, and at the end of each administration one PDF covering what it did, what is still in progress, and what the next administration should expect.</p></div></div>
+           <input type="hidden" id="arId">
+           <label>Document title</label><input id="arTitle" maxlength="140" placeholder="2019/2020 Administration: end-of-term report">
+           <div class="row"><div><label>Type</label><select id="arCat"><option value="administration">Administration report</option><option value="history">History of NAMSA</option><option value="other">Other document</option></select></div>
+             <div><label>Starting year (for ordering)</label><input id="arYear" inputmode="numeric" maxlength="4" placeholder="2019"></div></div>
+           <label>Administration (for reports)</label><input id="arAdm" maxlength="120" placeholder="2019/2020 Administration">
+           <label>Short description (shown on the box, optional)</label><textarea id="arSum" rows="3" maxlength="800"></textarea>
+           <label>PDF file (150 KB or less)</label><input type="file" id="arFile" accept="application/pdf,.pdf">
+           <label class="chk"><input type="checkbox" id="arPub" checked> Publish on the website</label>
+           <div class="row"><button class="btn" id="arSave" type="button">Upload and publish</button><button class="btn alt" id="arCancel" type="button" hidden>Cancel edit</button></div>
+           <div class="err" id="arErr"></div>
+         </div>
+         <div class="panel"><div id="arAdmList"></div></div>
+       </div>
+
+       <div class="atab" id="tab-news">
       <div class="panel">
         <div class="adm-top"><div><h2>Announcements</h2><p style="color:var(--muted)">Post news for all students. It appears in the Announcements section on the front page.</p></div></div>
         <label for="anTitle">Title</label><input type="text" id="anTitle" maxlength="140">
@@ -1265,6 +1314,11 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
 </div>
 <div class="toast" id="toast"></div>
 
+<div id="arcReader" role="dialog" aria-modal="true" aria-label="Archive reader" hidden>
+  <div class="arc-bar"><div class="arc-t"><b id="arcT"></b><span id="arcS"></span></div><span id="arcAdmin"></span><button id="arcX" type="button" aria-label="Close">✕ Close</button></div>
+  <div class="arc-body" id="arcBody"></div>
+  <div class="arc-foot">Read-only copy · NAMSA-PU Archives</div>
+</div>
 <script>
 /* ---- three round arrows: shows while anything you tapped is still working or checking ---- */
 (function(){
@@ -1309,6 +1363,8 @@ const CONFIG = {
   CONTACTS: "namsa_portal_contacts",
   ACTIVITIES: "namsa_portal_activities",
   NEWS: "namsa_portal_announcements",
+  ARCHIVE_DOCS: "namsa_portal_archive_docs",
+  ARCHIVE_BUCKET: "namsa-archive",
   PAYSTACK_PUBLIC_KEY: "pk_live_4aa7e7cbf8c115c107ef72f3302a25f18ff16608"   // public key: safe to be in the page. The SECRET key is never here.
 };
 CONFIG.SSO_URL=CONFIG.SUPABASE_URL+"/functions/v1/namsa-sso";   // the central sign-on service (Edge Function)
@@ -1352,7 +1408,7 @@ let links={},slides=[],settings={},si=0,timer,people=[],editingP=null,list=[],se
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2800)}
 const safeUrl=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:""}catch{return""}};
 
-let activities=[],news=[],contacts=[];
+let activities=[],news=[],contacts=[],archDocs=[];
 async function load(){
   $("#notice").innerHTML="";
   if(!sb){list=DEFAULTS;people=DEMO;$("#notice").innerHTML=configured?'<div class="note">The Supabase library could not load. Check your internet connection and reload the page.</div>':'<div class="note">Preview mode: add your Supabase URL and public key in the CONFIG block to load and save committees and leaders permanently.</div>';}
@@ -1372,11 +1428,13 @@ async function load(){
     news=n1.error?[]:n1.data;
     const c1=await sb.from(CONFIG.CONTACTS).select("*").order("sort",{ascending:true}).order("id",{ascending:true});
     contacts=c1.error?[]:c1.data;
+    const ar1=await sb.from(CONFIG.ARCHIVE_DOCS).select("*").order("created_at",{ascending:false});
+    archDocs=ar1.error?[]:ar1.data;
     await fetchProducts();
     const ad1=await sb.from(CONFIG.ADVERTS).select("*").eq("active",true).order("created_at",{ascending:false});
     adverts=ad1.error?[]:ad1.data;
   }
-  render();renderPeople();renderAdmin();renderBrand();renderSlides();renderCampus();renderContacts();renderAdverts();updateCount();if($("#storeO").classList.contains("show"))renderStoreView();
+  render();renderPeople();renderAdmin();renderBrand();renderSlides();renderCampus();renderContacts();renderAdverts();renderArchives();updateCount();if($("#storeO").classList.contains("show"))renderStoreView();
   loadLinks();
 }
 
@@ -2002,6 +2060,132 @@ function attPush(){
     }else if(tries>60){clearInterval(iv);toast("Could not load the committees. Please scan the QR code again.")}
   },500);
 })();
+
+/* ===== NAMSA ARCHIVES ===== */
+const ARC_MAX=153600;                                   /* 150 KB */
+const ARC_CATS={history:"History of NAMSA",administration:"Administration reports",other:"Other documents"};
+const arcCanManage=()=>!!session&&["super","media"].includes(myRole);
+function renderArchives(){
+  const box=$("#arcBoxes");
+  if(box){
+    const docs=archDocs.filter(d=>d.published!==false);
+    if(!docs.length){box.innerHTML='<div class="empty">The NAMSA archive is being prepared. Official documents will be published here.</div>'}
+    else{
+      const cardOf=d=>`<button type="button" class="arc-box" data-doc="${esc(d.id)}" aria-label="Read ${esc(d.title)}"><span class="ic">PDF</span><b>${esc(d.title)}</b>${d.administration?`<span class="am">${esc(d.administration)}</span>`:""}${d.summary?`<p>${esc(d.summary)}</p>`:""}<span class="go">Tap to read →</span></button>`;
+      const sort=(a,b)=>(b.start_year||0)-(a.start_year||0)||String(b.created_at).localeCompare(String(a.created_at));
+      box.innerHTML=["history","administration","other"].map(c=>{const g=docs.filter(d=>d.category===c).sort(sort);return g.length?`<h3>${ARC_CATS[c]}</h3><div class="arc-grid">${g.map(cardOf).join("")}</div>`:""}).join("");
+    }
+  }
+  const al=$("#arAdmList");
+  if(al){
+    al.innerHTML=archDocs.length?archDocs.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).map(d=>`<div class="row" style="align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0">
+      <div style="flex:1;min-width:0"><b>${esc(d.title)}</b><div style="font-size:.8rem;color:var(--muted)">${esc(ARC_CATS[d.category]||"")}${d.administration?" · "+esc(d.administration):""} · ${Math.max(1,Math.round(d.file_size/1024))} KB · ${d.published===false?"<span style='color:#b26a00'>Hidden</span>":"Published"}</div></div>
+      <button class="btn alt sm" data-ar="dl" data-id="${esc(d.id)}" type="button">Download</button>
+      <button class="btn alt sm" data-ar="edit" data-id="${esc(d.id)}" type="button">Edit</button>
+      <button class="btn alt sm" data-ar="tog" data-id="${esc(d.id)}" type="button">${d.published===false?"Publish":"Hide"}</button>
+      <button class="btn alt sm" data-ar="del" data-id="${esc(d.id)}" type="button" style="color:#b00020">Delete</button></div>`).join(""):'<div class="empty">No documents uploaded yet.</div>';
+  }
+}
+/* PDF reader: pages are drawn on screen only; no download button, no print, no save-image menu */
+let arcPdf=null;
+async function arcLoadLib(){
+  if(window.__pdfjs)return window.__pdfjs;
+  const base=new URL("./",location.origin+location.pathname).href;
+  const m=await import(base+"pdfjs-reader.mjs");
+  m.GlobalWorkerOptions.workerSrc=base+"pdfjs-reader.worker.mjs";
+  window.__pdfjs=m;return m;
+}
+async function arcFetch(path){
+  const {data,error}=await sb.storage.from(CONFIG.ARCHIVE_BUCKET).createSignedUrl(path,90);   /* a link that stops working after 90 seconds */
+  if(error||!data)throw new Error("This document is not available right now.");
+  const r=await fetch(data.signedUrl);if(!r.ok)throw new Error("This document could not be opened.");
+  return new Uint8Array(await r.arrayBuffer());
+}
+async function openArchiveDoc(id){
+  const d=archDocs.find(x=>String(x.id)===String(id));if(!d)return;
+  const R=$("#arcReader"),B=$("#arcBody");
+  $("#arcT").textContent=d.title;$("#arcS").textContent=d.administration||ARC_CATS[d.category]||"";
+  const dl=$("#arcAdmin");dl.innerHTML=arcCanManage()?'<button id="arcDl" type="button">⬇ Download (admin)</button>':"";
+  if(arcCanManage())$("#arcDl").onclick=()=>arcDownload(d);
+  B.innerHTML='<div class="arc-msg">Opening the document…</div>';R.hidden=false;document.body.style.overflow="hidden";
+  window.__busy(1);
+  try{
+    const [lib,bytes]=await Promise.all([arcLoadLib(),arcFetch(d.file_path)]);
+    const pdf=await lib.getDocument({data:bytes}).promise;arcPdf=pdf;
+    B.innerHTML="";
+    const w=Math.min(B.clientWidth-24,900),dpr=Math.min(2,window.devicePixelRatio||1);
+    for(let n=1;n<=pdf.numPages;n++){
+      if(arcPdf!==pdf)return;
+      const page=await pdf.getPage(n),v0=page.getViewport({scale:1}),scale=w/v0.width,vp=page.getViewport({scale:scale*dpr});
+      const c=document.createElement("canvas");c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=Math.floor(vp.width/dpr)+"px";
+      c.setAttribute("role","img");c.setAttribute("aria-label",d.title+", page "+n+" of "+pdf.numPages);B.appendChild(c);
+      await page.render({canvasContext:c.getContext("2d"),canvas:c,viewport:vp}).promise;
+    }
+  }catch(e){B.innerHTML='<div class="arc-msg">'+esc(e.message||"This document could not be opened.")+'</div>'}
+  finally{window.__busy(-1)}
+}
+function closeArchiveDoc(){const R=$("#arcReader");R.hidden=true;$("#arcBody").innerHTML="";document.body.style.overflow="";if(arcPdf){try{arcPdf.destroy()}catch{}arcPdf=null}}
+async function arcDownload(d){
+  if(!arcCanManage())return;
+  const {data,error}=await sb.storage.from(CONFIG.ARCHIVE_BUCKET).download(d.file_path);
+  if(error||!data){toast("Could not download the file.");return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=(d.title||"namsa-archive").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_")+".pdf";
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+$("#arcBoxes").addEventListener("click",e=>{const b=e.target.closest("[data-doc]");if(b)openArchiveDoc(b.dataset.doc)});
+$("#arcX").addEventListener("click",closeArchiveDoc);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#arcReader").hidden)closeArchiveDoc()});
+$("#arcReader").addEventListener("contextmenu",e=>e.preventDefault());
+$("#arcReader").addEventListener("dragstart",e=>e.preventDefault());
+document.addEventListener("keydown",e=>{if(!$("#arcReader").hidden&&(e.ctrlKey||e.metaKey)&&["s","p","S","P"].includes(e.key))e.preventDefault()});
+
+/* admin: upload / edit / hide / delete */
+function arReset(){["arId","arTitle","arYear","arAdm","arSum"].forEach(i=>$("#"+i).value="");$("#arCat").value="administration";$("#arPub").checked=true;$("#arFile").value="";$("#arErr").textContent="";$("#arSave").textContent="Upload and publish";$("#arCancel").hidden=true}
+$("#arCancel").onclick=arReset;
+$("#arSave").onclick=async()=>{
+  const err=$("#arErr");err.textContent="";
+  if(!arcCanManage()){err.textContent="Only the Super admin or Media head can change the archive.";return}
+  const id=$("#arId").value,title=$("#arTitle").value.trim(),f=$("#arFile").files[0];
+  const year=parseInt($("#arYear").value,10);
+  if(title.length<3){err.textContent="Please type a title.";return}
+  if($("#arYear").value.trim()&&!(year>=1990&&year<=2100)){err.textContent="The year must be between 1990 and 2100.";return}
+  if(!id&&!f){err.textContent="Please choose the PDF file.";return}
+  let path=null,size=null;
+  if(f){
+    if(f.size>ARC_MAX){err.textContent="This file is "+Math.round(f.size/1024)+" KB. The limit is 150 KB. Please compress the PDF and try again.";return}
+    const head=new Uint8Array(await f.slice(0,5).arrayBuffer());
+    if(String.fromCharCode(...head)!=="%PDF-"){err.textContent="This does not look like a real PDF file.";return}
+    path="docs/"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))+".pdf";size=f.size;
+  }
+  const btn=$("#arSave");btn.disabled=true;window.__busy(1);
+  try{
+    if(path){const up=await sb.storage.from(CONFIG.ARCHIVE_BUCKET).upload(path,f,{contentType:"application/pdf",upsert:false});if(up.error)throw up.error}
+    const row={title,category:$("#arCat").value,administration:$("#arAdm").value.trim()||null,start_year:year||null,summary:$("#arSum").value.trim()||null,published:$("#arPub").checked};
+    if(path){row.file_path=path;row.file_size=size}
+    let old=null;
+    if(id){const cur=archDocs.find(x=>String(x.id)===String(id));old=path&&cur?cur.file_path:null;const r=await sb.from(CONFIG.ARCHIVE_DOCS).update(row).eq("id",id);if(r.error)throw r.error}
+    else{const r=await sb.from(CONFIG.ARCHIVE_DOCS).insert(row);if(r.error)throw r.error}
+    if(old)await sb.storage.from(CONFIG.ARCHIVE_BUCKET).remove([old]);
+    toast(id?"Saved":"Uploaded and published");arReset();await load();
+  }catch(e){
+    if(path)await sb.storage.from(CONFIG.ARCHIVE_BUCKET).remove([path]).catch(()=>{});
+    err.textContent="Could not save: "+(e.message||e);
+  }finally{btn.disabled=false;window.__busy(-1)}
+};
+$("#arAdmList").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-ar]");if(!b)return;
+  const d=archDocs.find(x=>String(x.id)===b.dataset.id);if(!d)return;
+  if(b.dataset.ar==="dl")return arcDownload(d);
+  if(b.dataset.ar==="edit"){
+    $("#arId").value=d.id;$("#arTitle").value=d.title;$("#arCat").value=d.category;$("#arYear").value=d.start_year||"";$("#arAdm").value=d.administration||"";$("#arSum").value=d.summary||"";$("#arPub").checked=d.published!==false;$("#arFile").value="";
+    $("#arSave").textContent="Save changes (choose a new PDF only if you want to replace the file)";$("#arCancel").hidden=false;$("#tab-archives").scrollIntoView({behavior:"smooth"});return}
+  if(b.dataset.ar==="tog"){const r=await sb.from(CONFIG.ARCHIVE_DOCS).update({published:d.published===false}).eq("id",d.id);if(r.error)return toast("Could not change it: "+r.error.message);await load();return}
+  if(b.dataset.ar==="del"){
+    if(!confirm('Delete "'+d.title+'" permanently? This removes the document and its file, and cannot be undone.'))return;
+    const r=await sb.from(CONFIG.ARCHIVE_DOCS).delete().eq("id",d.id);if(r.error)return toast("Could not delete: "+r.error.message);
+    await sb.storage.from(CONFIG.ARCHIVE_BUCKET).remove([d.file_path]);toast("Deleted");await load();
+  }
+});
 
 /* ---- branding, front-page pictures, vitals ---- */
 const reduced=false;   /* always animate, even when the laptop has system animations turned off */
@@ -2814,7 +2998,7 @@ $("#adminList").addEventListener("keydown",e=>{
 /* ---- team and roles (managed by the server; only a Super admin can open this) ---- */
 const ROLE_NAME={super:"Super admin",finance:"Finance (dues, payments, reports)",store:"Store manager (store)",security:"Security officer (security)",adverts:"Publicity (adverts, contacts, announcements)",media:"Media head (activities, website)"};
 /* who may open which tab: the Super admin can open everything */
-const TAB_ROLES={committees:["super"],leadership:["super"],pictures:["super","media"],activities:["super","media"],news:["super","adverts"],contacts:["super","adverts"],adverts:["super","adverts"],newpay:["super"],dues:["super","finance"],store:["super","store"],security:["super","security"],admins:["super"]};
+const TAB_ROLES={archives:["super","media"],committees:["super"],leadership:["super"],pictures:["super","media"],activities:["super","media"],news:["super","adverts"],contacts:["super","adverts"],adverts:["super","adverts"],newpay:["super"],dues:["super","finance"],store:["super","store"],security:["super","security"],admins:["super"]};
 let myRole="super";
 function applyRole(){
   if(myRole==="editor")myRole="media";   /* older name for the media head */
