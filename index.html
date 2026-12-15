@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.sheetjs.com https://js.paystack.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.paystack.co https://*.paystack.com; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com https://js.paystack.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.paystack.co https://*.paystack.com; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0c3a66">
 <title>NAMSA-PU Official Website</title>
@@ -93,7 +93,7 @@
   ]
 }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="supabase-js-2.120.0.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 <!--
   NAMSA-PU DIGITAL PORTAL HUB (single file: HTML + CSS + JavaScript)
@@ -375,6 +375,7 @@ textarea{resize:vertical;min-height:84px}
 .locbox.bad{background:#fff3d6;border-color:#e8b84a}
 .lochelp{font-size:.84rem;color:var(--ink);line-height:1.45;margin:6px 0 10px}
 .lochelp ol{margin:6px 0 0 18px}
+.lead-facts{margin:0 0 16px;font-size:.92rem;line-height:1.6;color:var(--muted);text-align:center}.lead-facts b{color:var(--ink)}
 /* NAMSA ARCHIVES */
 #arcBoxes h3{margin:26px 0 12px;font-size:1.05rem;color:var(--ink)}
 .arc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
@@ -745,6 +746,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <div class="adbg" data-slot="leaders" hidden></div>
     <div class="wrap">
       <div class="sec-h"><span class="eyebrow">The people</span><h2>Our leadership</h2><p>The people who serve and have served NAMSA-PU.</p></div>
+      <p id="leadFacts" class="lead-facts"></p>
       <div id="leadShow"></div>
       <div id="leaders"></div>
     </div>
@@ -1414,7 +1416,7 @@ async function load(){
   if(!sb){list=DEFAULTS;people=DEMO;$("#notice").innerHTML=configured?'<div class="note">The Supabase library could not load. Check your internet connection and reload the page.</div>':'<div class="note">Preview mode: add your Supabase URL and public key in the CONFIG block to load and save committees and leaders permanently.</div>';}
   else{
     const {data,error}=await sb.from(CONFIG.TABLE).select("*").order("sort_order").order("created_at");
-    if(error){list=DEFAULTS;$("#notice").innerHTML='<div class="note">Could not load committees from Supabase ('+esc(error.message)+'). Showing the default list. Check that the table exists and has a public read policy.</div>';}
+    if(error){list=DEFAULTS;$("#notice").innerHTML='<div class="note">We could not load the committees right now. Showing the default list. Please refresh the page in a moment.</div>';}
     else list=data;
     const r=await sb.from(CONFIG.PEOPLE).select("*").order("sort_order").order("created_at");
     people=r.error?[]:r.data;
@@ -1574,12 +1576,43 @@ $("#anList").onclick=async e=>{
 const ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
 const rank=p=>{const i=POSITIONS.findIndex(x=>x.toLowerCase()===(p.position||"").trim().toLowerCase());return i<0?99:i};
 const byRole=(a,b)=>(a.role===b.role?0:a.role==="executive"?-1:1)||rank(a)-rank(b)||(a.sort_order||0)-(b.sort_order||0);
-const photo=(p,eager)=>{const u=safeUrl(p.photo_url);return u?`<img src="${esc(u)}" alt="${esc(p.name)}" width="130" height="130" decoding="async" ${eager?'loading="eager" fetchpriority="high"':'loading="lazy"'}>`:`<span>${esc(ini(p.name))}</span>`};
+const leaderAlt=p=>"Photo of "+p.name+(p.position?", "+p.position+" of NAMSA-PU":(p.role==="patron"?", Patron of NAMSA-PU":""));
+const photo=(p,eager)=>{const u=safeUrl(p.photo_url);return u?`<img src="${esc(u)}" alt="${esc(leaderAlt(p))}" width="130" height="130" decoding="async" ${eager?'loading="eager" fetchpriority="high"':'loading="lazy"'}>`:`<span>${esc(ini(p.name))}</span>`};
 const person=(p,eager)=>`<div class="person" role="button" tabindex="0" data-pid="${esc(p.id)}" aria-label="View ${esc(p.name)}"><div class="ph">${photo(p,eager===true)}</div><b>${esc(p.name)}</b><small>${esc(p.position)}</small></div>`;
 const ORG="Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU)";
 let leaderTab="appointees";
 const yearsOf=()=>[...new Set(people.filter(p=>p.role!=="patron"&&p.year_label&&!p.archived).map(p=>p.year_label))].sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}));
 
+/* Leaders for Google and AI: a clear sentence on the page + Person data (name, position, photo) taken from the real leader records */
+function publishLeadersData(cur,exs,aps){
+  try{
+    const BASE="https://namsapu.com/",abs=u=>{try{return new URL(u,location.href).href}catch{return ""}};
+    const patrons=people.filter(p=>p.role==="patron"&&!p.archived);
+    const all=[...patrons,...exs,...aps];
+    const fe=$("#leadFacts");
+    if(fe){
+      if(exs.length){
+        const vp=exs.filter(p=>/vice[\s-]*president/i.test(p.position||""));
+        const pres=exs.filter(p=>/^\s*(the\s+)?president\s*$/i.test(p.position||""));
+        fe.innerHTML="Current executives"+(cur?" ("+esc(cur)+" administration)":"")+" of NAMSA-PU: "+exs.map(p=>esc(p.position||"Executive")+": <b>"+esc(p.name)+"</b>").join(" · ")+"."
+          +(pres.length?" The President of NAMSA-PU is <b>"+pres.map(p=>esc(p.name)).join(" and ")+"</b>.":"")
+          +(vp.length?" The Vice President of NAMSA-PU is <b>"+vp.map(p=>esc(p.name)).join(" and ")+"</b>.":"");
+      }else fe.textContent="";
+    }
+    const nodes=all.map(p=>{
+      const pos=p.position||(p.role==="patron"?"Patron":""),u=safeUrl(p.photo_url),url=u?abs(u):"";
+      const n={"@type":"Person","@id":BASE+"#leader-"+p.id,"name":p.name,"jobTitle":pos,
+        "worksFor":{"@id":BASE+"#organization"},"memberOf":{"@id":BASE+"#organization"},
+        "description":p.name+" serves as "+(pos||"a leader")+" of the "+ORG+(p.role!=="patron"&&p.year_label?" for the "+p.year_label+" administration":"")+"."};
+      if(url)n.image={"@type":"ImageObject","url":url,"contentUrl":url,"caption":leaderAlt(p)};
+      return n;
+    });
+    const data={"@context":"https://schema.org","@graph":[...nodes,{"@type":"Organization","@id":BASE+"#organization","member":nodes.map(n=>({"@id":n["@id"]}))}]};
+    let s=document.getElementById("ldLeaders");
+    if(!s){s=document.createElement("script");s.type="application/ld+json";s.id="ldLeaders";document.head.appendChild(s)}
+    s.textContent=JSON.stringify(data);
+  }catch(e){}
+}
 function renderPeople(){
   const years=yearsOf(),cur=years[0]||"";
   const sl=$("#stL");if(sl)sl.textContent=people.filter(p=>!p.archived&&(p.role==="patron"||p.year_label===cur)).length;
@@ -1588,6 +1621,7 @@ function renderPeople(){
   const past=staff.filter(p=>p.archived||p.year_label!==cur);
   const ex=live.filter(p=>p.role==="executive").sort(byRole),ap=live.filter(p=>p.role==="appointee").sort(byRole);
   const card=(p,fallback)=>`<div class="patron-card${p.role==="executive"?" pres":""}" role="button" tabindex="0" data-pid="${esc(p.id)}" aria-label="View ${esc(p.name)}"><div class="ph">${photo(p)}</div><b>${esc(p.name)}</b><span class="tag">${esc(p.position||fallback)}</span></div>`;
+  publishLeadersData(cur,ex,ap);
   let h="";
   renderCarousel();   /* 1. the Patron and the current executives slide at the top, 5 seconds each */
   if(!people.length){$("#leaders").innerHTML='<div class="empty">Leadership profiles will appear here once the admin adds them.</div>';return}
@@ -1605,13 +1639,13 @@ function renderPeople(){
   h+=`<div class="lpane" data-pane="appointees" ${leaderTab==="appointees"?"":"hidden"}>${apHtml}</div><div class="lpane" data-pane="past" ${leaderTab==="past"?"":"hidden"}>${pastHtml}</div>`;
   $("#leaders").innerHTML=h;
   const warm=()=>[...ap,...past].forEach(p=>{const u=safeUrl(p.photo_url);if(u)(new Image()).src=u});
-  (window.requestIdleCallback||setTimeout)(warm,300);
+  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:2000});else setTimeout(warm,300);
 }
 /* tapping a box shows the full picture and a few lines about the person */
 function openProfile(id){
   const p=people.find(x=>String(x.id)===String(id));if(!p)return;
   const u=safeUrl(p.photo_url),isPast=p.role!=="patron"&&(p.archived||p.year_label!==yearsOf()[0]);
-  $("#pvImg").innerHTML=u?`<img src="${esc(u)}" alt="${esc(p.name)}">`:`<div class="pvini">${esc(ini(p.name))}</div>`;
+  $("#pvImg").innerHTML=u?`<img src="${esc(u)}" alt="${esc(leaderAlt(p))}">`:`<div class="pvini">${esc(ini(p.name))}</div>`;
   $("#pvName").textContent=p.name;
   $("#pvPos").textContent=[p.position,p.role!=="patron"&&p.year_label?p.year_label+" administration":"",isPast?"Past executive":""].filter(Boolean).join(" · ");
   const bio=(p.bio||"").trim();
@@ -3465,7 +3499,7 @@ function renderCarousel(){
   clearInterval(lcTimer);lcCur=0;lcBusy=false;
   if(!list.length){box.innerHTML="";return}
   const slide=(p,i)=>{const u=safeUrl(p.photo_url);return `<div class="lslide${i?"":" show"}" ${i?"":'style="transform:translateX(0)"'} role="group" aria-label="${i+1} of ${list.length}" data-pid="${esc(p.id)}" tabindex="0">
-    <div class="lph">${u?`<img src="${esc(u)}" alt="${esc(p.name)}">`:`<span>${esc(ini(p.name))}</span>`}</div>
+    <div class="lph">${u?`<img src="${esc(u)}" alt="${esc(leaderAlt(p))}">`:`<span>${esc(ini(p.name))}</span>`}</div>
     <div class="ltxt"><span class="ltag">${esc(p.position||"Patron")}</span><b>${esc(p.name)}</b><small>${p.role==="patron"?"Patron of NAMSA-PU":esc((p.year_label||"")+" administration")}</small><em>Tap to read more</em></div></div>`};
   box.innerHTML=`<div class="lcar" id="lcar" role="region" aria-roledescription="carousel" aria-label="NAMSA-PU leaders">${list.map(slide).join("")}${list.length>1?`<button type="button" class="lnav prev" aria-label="Previous leader">‹</button><button type="button" class="lnav next" aria-label="Next leader">›</button><div class="ldots">${list.map((_,i)=>`<button type="button" class="ldot${i?"":" on"}" data-dot="${i}" aria-label="Show leader ${i+1}"></button>`).join("")}</div>`:""}</div>`;
   lcStart();
