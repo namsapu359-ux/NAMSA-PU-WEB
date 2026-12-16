@@ -747,7 +747,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
   <section id="leadership">
     <div class="adbg" data-slot="leaders" hidden></div>
     <div class="wrap">
-      <div class="sec-h"><span class="eyebrow">The people</span><h2>Current executives</h2><p>The President, Vice President and General Secretary of NAMSA-PU.</p></div>
+      <div class="sec-h"><span class="eyebrow">The people</span><h2>Current executives</h2><p>The people who serve and have served NAMSA-PU.</p></div>
       <p id="leadFacts" class="lead-facts"></p>
       <div id="leadShow"></div>
       <div id="leaders"></div>
@@ -1583,7 +1583,7 @@ const photo=(p,eager)=>{const u=safeUrl(p.photo_url);return u?`<img src="${esc(u
 const person=(p,eager)=>`<div class="person" role="button" tabindex="0" data-pid="${esc(p.id)}" aria-label="View ${esc(p.name)}"><div class="ph">${photo(p,eager===true)}</div><b>${esc(p.name)}</b><small>${esc(p.position)}</small></div>`;
 const ORG="Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU)";
 let leaderTab="appointees";
-const SHOW_FULL_LEADERSHIP=false;   /* false: the home page shows only the President, Vice President and Secretary. Set to true to bring back the patron slider, appointees and past executives. */
+const SHOW_FULL_LEADERSHIP=true;   /* true: the sliding pictures of all executives, with Appointees and Past executives below. (false would show only the President, Vice President and Secretary.) */
 const pickThree=ex=>{
   const pres=ex.find(p=>/^\s*(the\s+)?president\s*$/i.test(p.position||""));
   const vice=ex.find(p=>/vice[\s-]*president/i.test(p.position||""));
@@ -1600,13 +1600,8 @@ function publishLeadersData(cur,exs,aps){
     const all=[...patrons,...exs,...aps];
     const fe=$("#leadFacts");
     if(fe){
-      if(exs.length){
-        const vp=exs.filter(p=>/vice[\s-]*president/i.test(p.position||""));
-        const pres=exs.filter(p=>/^\s*(the\s+)?president\s*$/i.test(p.position||""));
-        fe.innerHTML="Current executives"+(cur?" ("+esc(cur)+" administration)":"")+" of NAMSA-PU: "+exs.map(p=>esc(p.position||"Executive")+": <b>"+esc(p.name)+"</b>").join(" · ")+"."
-          +(pres.length?" The President of NAMSA-PU is <b>"+pres.map(p=>esc(p.name)).join(" and ")+"</b>.":"")
-          +(vp.length?" The Vice President of NAMSA-PU is <b>"+vp.map(p=>esc(p.name)).join(" and ")+"</b>.":"");
-      }else fe.textContent="";
+      const three=pickThree(exs);
+      fe.innerHTML=three.length?three.map((p,i)=>(i===0?"The current ":"The ")+esc(p.position||"Executive")+" is <b>"+esc(p.name)+"</b>.").join(" "):"";
     }
     const nodes=all.map(p=>{
       const pos=p.position||(p.role==="patron"?"Patron":""),u=safeUrl(p.photo_url),url=u?abs(u):"";
