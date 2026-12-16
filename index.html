@@ -376,6 +376,7 @@ textarea{resize:vertical;min-height:84px}
 .lochelp{font-size:.84rem;color:var(--ink);line-height:1.45;margin:6px 0 10px}
 .lochelp ol{margin:6px 0 0 18px}
 .lead-facts{margin:0 0 16px;font-size:.92rem;line-height:1.6;color:var(--muted);text-align:center}.lead-facts b{color:var(--ink)}
+.exec3{max-width:780px;margin:0 auto;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 /* NAMSA ARCHIVES */
 #arcBoxes h3{margin:26px 0 12px;font-size:1.05rem;color:var(--ink)}
 .arc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
@@ -700,6 +701,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
           <a class="btn ghost" href="#committees">Open committees</a>
           <button type="button" class="btn ghost" id="heroPay">💳 Pay dues</button>
           <button type="button" class="btn ghost" id="heroShop">🛍️ NAMSA shop</button>
+          <button type="button" class="btn ghost" id="heroDept">🏫 Department registration</button>
         </div>
         <div class="stats">
           <div><b id="stC">0</b><span>Committees</span></div>
@@ -745,7 +747,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
   <section id="leadership">
     <div class="adbg" data-slot="leaders" hidden></div>
     <div class="wrap">
-      <div class="sec-h"><span class="eyebrow">The people</span><h2>Our leadership</h2><p>The people who serve and have served NAMSA-PU.</p></div>
+      <div class="sec-h"><span class="eyebrow">The people</span><h2>Current executives</h2><p>The President, Vice President and General Secretary of NAMSA-PU.</p></div>
       <p id="leadFacts" class="lead-facts"></p>
       <div id="leadShow"></div>
       <div id="leaders"></div>
@@ -1581,13 +1583,20 @@ const photo=(p,eager)=>{const u=safeUrl(p.photo_url);return u?`<img src="${esc(u
 const person=(p,eager)=>`<div class="person" role="button" tabindex="0" data-pid="${esc(p.id)}" aria-label="View ${esc(p.name)}"><div class="ph">${photo(p,eager===true)}</div><b>${esc(p.name)}</b><small>${esc(p.position)}</small></div>`;
 const ORG="Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU)";
 let leaderTab="appointees";
+const SHOW_FULL_LEADERSHIP=false;   /* false: the home page shows only the President, Vice President and Secretary. Set to true to bring back the patron slider, appointees and past executives. */
+const pickThree=ex=>{
+  const pres=ex.find(p=>/^\s*(the\s+)?president\s*$/i.test(p.position||""));
+  const vice=ex.find(p=>/vice[\s-]*president/i.test(p.position||""));
+  const sec=ex.find(p=>/general\s*secretary/i.test(p.position||""))||ex.find(p=>/^\s*secretary\s*$/i.test(p.position||""))||ex.find(p=>/secretary/i.test(p.position||"")&&!/(financial|organi[sz]ing|assistant|vice)/i.test(p.position||""));
+  return [pres,vice,sec].filter(Boolean);
+};
 const yearsOf=()=>[...new Set(people.filter(p=>p.role!=="patron"&&p.year_label&&!p.archived).map(p=>p.year_label))].sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}));
 
 /* Leaders for Google and AI: a clear sentence on the page + Person data (name, position, photo) taken from the real leader records */
 function publishLeadersData(cur,exs,aps){
   try{
     const BASE="https://namsapu.com/",abs=u=>{try{return new URL(u,location.href).href}catch{return ""}};
-    const patrons=people.filter(p=>p.role==="patron"&&!p.archived);
+    const patrons=SHOW_FULL_LEADERSHIP?people.filter(p=>p.role==="patron"&&!p.archived):[];
     const all=[...patrons,...exs,...aps];
     const fe=$("#leadFacts");
     if(fe){
@@ -1621,6 +1630,13 @@ function renderPeople(){
   const past=staff.filter(p=>p.archived||p.year_label!==cur);
   const ex=live.filter(p=>p.role==="executive").sort(byRole),ap=live.filter(p=>p.role==="appointee").sort(byRole);
   const card=(p,fallback)=>`<div class="patron-card${p.role==="executive"?" pres":""}" role="button" tabindex="0" data-pid="${esc(p.id)}" aria-label="View ${esc(p.name)}"><div class="ph">${photo(p)}</div><b>${esc(p.name)}</b><span class="tag">${esc(p.position||fallback)}</span></div>`;
+  if(!SHOW_FULL_LEADERSHIP){
+    const three=pickThree(ex);
+    publishLeadersData(cur,three,[]);
+    clearInterval(lcTimer);lcSig="";if($("#leadShow"))$("#leadShow").innerHTML="";
+    $("#leaders").innerHTML=three.length?`<div class="ppl exec3">${three.map(p=>person(p,true)).join("")}</div>`:'<div class="empty">The current executives will appear here once the admin adds them.</div>';
+    return;
+  }
   publishLeadersData(cur,ex,ap);
   let h="";
   renderCarousel();   /* 1. the Patron and the current executives slide at the top, 5 seconds each */
@@ -2520,10 +2536,10 @@ function openCommittee(c){
   /* arrived by scanning the course rep's QR code: go straight on (dues check, then the committee opens by itself) */
   if(pendingAtt&&String(c.id)===pendingAtt.c){$("#cfmErr").textContent="Checking your dues…";setTimeout(()=>{if(cfmC&&cfmC.id===c.id)$("#cfmGo").click()},300)}
 }
-function showPayMessage(paid,min,full,target,idPrefill,intro,renew){
+function showPayMessage(paid,min,full,target,idPrefill,intro,renew,mode){
   target=target||"#cfmBad";
   const pct=Math.round(min/full*100),link=safeUrl(settings.paystack_url||"");
-  const head=(renew&&paid<=0)?`<b>Your NAMSA dues for this semester have not been paid.</b><br>Pay ${pct}% (${cedi(min)}) for one semester, or pay in full (${cedi(full)}) to cover this semester and the next.`:intro?`<b>Pay your NAMSA dues.</b><br>Pay ${pct}% (${cedi(min)}) to report an issue, or pay in full (${cedi(full)}) to open all features. Already paid but have no login yet? Verify your payment below and sign in.`:paid>0
+  const head=(mode==="dept"&&intro)?`<b>Register with your department.</b><br>Pay ${cedi(min)} for one semester, or ${cedi(full)} for the full academic year (this semester and the next). This payment also counts as your NAMSA dues. Already paid but have no login yet? Verify your payment below and sign in.`:(renew&&paid<=0)?`<b>Your NAMSA dues for this semester have not been paid.</b><br>Pay ${pct}% (${cedi(min)}) for one semester, or pay in full (${cedi(full)}) to cover this semester and the next.`:intro?`<b>Pay your NAMSA dues.</b><br>Pay ${pct}% (${cedi(min)}) to report an issue, or pay in full (${cedi(full)}) to open all features. Already paid but have no login yet? Verify your payment below and sign in.`:paid>0
     ?`<b>Pay your NAMSA dues before you can sign in or visit a committee to report an issue.</b><br>You have paid ${cedi(paid)} so far, which is below the ${cedi(min)} needed. Pay ${cedi(min-paid)} more to report an issue, or ${cedi(Math.max(full-paid,0))} to complete your full dues and open all features.`
     :`<b>Pay your NAMSA dues before you can sign in or visit a committee to report an issue.</b><br>We could not find a payment for this student ID. Pay ${pct}% (${cedi(min)}) to report an issue, or pay in full (${cedi(full)}) to open all features.`;
   let tail;
@@ -2534,7 +2550,7 @@ function showPayMessage(paid,min,full,target,idPrefill,intro,renew){
     +`<br><br><b>Already paid?</b> Enter your name and student ID and we will confirm the payment, add you to the paid list and sign you in.<br><button class="btn alt" data-claim style="margin-top:8px">I have already paid</button>`;
   $(target).hidden=false;
   const nb=$(target).querySelector("[data-paynow]");
-  if(nb)nb.onclick=()=>openPay(idPrefill||(stu&&stu.label)||"",paid,min,full);
+  if(nb)nb.onclick=()=>openPay(idPrefill||(stu&&stu.label)||"",paid,min,full,mode);
   const cb=$(target).querySelector("[data-claim]");
   if(cb)cb.onclick=()=>openClaim(idPrefill||(stu&&stu.label)||"");
 }
@@ -2545,6 +2561,13 @@ $("#heroPay").onclick=()=>{
   /* same process as opening a committee: sign in with student ID, or pay now, or verify an earlier payment */
   openStudentModal();
   showPayMessage(0,min,full,"#stuBad","",true);
+};
+$("#heroDept").onclick=()=>{
+  const min=deptSem(),full=deptYear();
+  if(stu){openPay(stu.label||"",0,min,full,"dept");if(stu.name)$("#payName").value=stu.name;return}
+  /* exactly like paying dues: sign in with student ID, or pay now, or verify an earlier payment */
+  openStudentModal();
+  showPayMessage(0,min,full,"#stuBad","",true,false,"dept");
 };
 /* ---- pay NAMSA dues with the Paystack popup ---- */
 function loadPaystack(){
@@ -2571,10 +2594,12 @@ const curSem=()=>num(settings.semester_no,1)===2?"Second semester":"First semest
 const semFor=a=>{const min=num(settings.dues_min,50),full=num(settings.dues_full,100);return a>=full?(curSem()==="First semester"?"Both semesters":"Second semester + next semester"):a>=min?curSem():"Below minimum"};
 /* total = dues amount + T-shirt (only when the box is ticked); with no T-shirt the amount stays the same */
 const bookPrice=()=>num(settings.greenbook_price,60),capPrice=()=>num(settings.cap_price,30),totePrice=()=>num(settings.tote_price,20);
+const deptSem=()=>num(settings.dept_sem_fee,50),deptYear=()=>num(settings.dept_year_fee,100);
+const duesLike=()=>PAYMODE==="dues"||PAYMODE==="dept";
 let PAYMODE="dues";   /* "dues" shows only the dues section; "shop" shows only the items */
 const duesPicked=()=>parseFloat((document.querySelector('input[name="payAmt"]:checked')||{}).value)||0;
 function payTotal(){
-  return (PAYMODE==="dues"?duesPicked():0)+(PAYMODE==="shop"?($("#payShirt").checked?shirtPrice():0)+($("#payBook").checked?bookPrice():0)+($("#payCap").checked?capPrice():0)+($("#payTote").checked?totePrice():0):0);
+  return (duesLike()?duesPicked():0)+(PAYMODE==="shop"?($("#payShirt").checked?shirtPrice():0)+($("#payBook").checked?bookPrice():0)+($("#payCap").checked?capPrice():0)+($("#payTote").checked?totePrice():0):0);
 }
 function updatePayTotal(){
   const lv=$("#pcLv").value,ps=$("#payShirtStyle").options;
@@ -2584,7 +2609,7 @@ function updatePayTotal(){
   $("#payBookT").textContent="📗 Green book / logbook ("+cedi(bookPrice())+")";
   $("#payCapT").textContent="🧢 NAMSA cap / hat ("+cedi(capPrice())+")";$("#payToteT").textContent="👜 NAMSA tote bag ("+cedi(totePrice())+")";
   const t=payTotal();
-  $("#payTotal").textContent=t>0?"Total to pay: "+cedi(t):(PAYMODE==="dues"?"Choose the dues amount":"Tick what you want to buy");
+  $("#payTotal").textContent=t>0?"Total to pay: "+cedi(t):(duesLike()?(PAYMODE==="dept"?"Choose the registration fee":"Choose the dues amount"):"Tick what you want to buy");
   $("#payGo").textContent=t>0?"Pay "+cedi(t)+" with Paystack":"Choose what to pay";
 }
 /* tap an amount to select it, tap it again to deselect; only one amount at a time. The T-shirt box works the same way. */
@@ -2596,9 +2621,9 @@ $("#payO").addEventListener("change",e=>{
 });
 function setPayMode(mode){
   PAYMODE=mode;
-  $("#payDuesPart").hidden=mode!=="dues";$("#payShopPart").hidden=mode!=="shop";
-  $("#payTitle").textContent=mode==="dues"?"💳 Pay dues":"🛍️ NAMSA shop";
-  $("#payLead").textContent=mode==="dues"?"Pay your NAMSA dues. After you pay, you are signed in automatically.":"Buy NAMSA items: T-shirt or Lacoste, green book (logbook), cap / hat and tote bag. You can pick more than one.";
+  $("#payDuesPart").hidden=!(mode==="dues"||mode==="dept");$("#payShopPart").hidden=mode!=="shop";
+  $("#payTitle").textContent=mode==="dues"?"💳 Pay dues":mode==="dept"?"🏫 Department registration":"🛍️ NAMSA shop";
+  $("#payLead").textContent=mode==="dues"?"Pay your NAMSA dues. This payment also counts as your department registration. After you pay, you are signed in automatically.":mode==="dept"?"Register with your department: "+cedi(deptSem())+" for one semester, or "+cedi(deptYear())+" for the full academic year. This payment also counts as your NAMSA dues. After you pay, you are signed in automatically.":"Buy NAMSA items: T-shirt or Lacoste, green book (logbook), cap / hat and tote bag. You can pick more than one.";
 }
 function openPay(idPrefill,paid,min,full,mode){
   setPayMode(mode||"dues");
@@ -2606,7 +2631,8 @@ function openPay(idPrefill,paid,min,full,mode){
   if(paid>0){
     if(min-paid>0)opts.push([min-paid,"Pay "+cedi(min-paid)+" more: "+curSem().toLowerCase()]);
     if(full-paid>0)opts.push([full-paid,"Pay "+cedi(full-paid)+" to complete full dues: this semester and the next"]);
-  }else{opts.push([min,"Pay "+pct+"% ("+cedi(min)+"): "+curSem().toLowerCase()+" only"]);opts.push([full,"Pay in full ("+cedi(full)+"): this semester and the next"])}
+  }else if(mode==="dept"){opts.push([min,"Pay "+cedi(min)+": "+curSem().toLowerCase()+" only"]);opts.push([full,"Pay "+cedi(full)+": the full academic year (this semester and the next)"])}
+  else{opts.push([min,"Pay "+pct+"% ("+cedi(min)+"): "+curSem().toLowerCase()+" only"]);opts.push([full,"Pay in full ("+cedi(full)+"): this semester and the next"])}
   if(!opts.length)opts.push([min,"Pay "+cedi(min)]);
   $("#payOpts").innerHTML=opts.map((o,i)=>`<label class="chk"><input type="checkbox" name="payAmt" value="${o[0]}"> ${esc(o[1])}</label>`).join("");
   $("#payShirt").checked=false;$("#payBook").checked=false;$("#payCap").checked=false;$("#payTote").checked=false;$("#payShirtSize").value="";$("#payShirtStyle").value="";$("#payShirtColor").value="";$("#payShirtT").textContent="➕ Add a NAMSA T-shirt or Lacoste (+"+cedi(shirtPrice())+")";
@@ -2651,7 +2677,7 @@ $("#payGo").onclick=async()=>{
   const shirtStyle=$("#payShirtStyle").value,shirtColor=$("#payShirtColor").value;
   if(shirt&&(!shirtStyle||!shirtColor||!shirtSize))return err("Choose the T-shirt style, colour and size.");
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err("Enter a valid email address for your receipt.");
-  if(!isFinite(amt)||amt<=0)return err(PAYMODE==="dues"?"Choose the dues amount you want to pay.":"Tick at least one item you want to buy.");
+  if(!isFinite(amt)||amt<=0)return err(duesLike()?(PAYMODE==="dept"?"Choose the registration fee you want to pay.":"Choose the dues amount you want to pay."):"Tick at least one item you want to buy.");
   if(!CONFIG.PAYSTACK_PUBLIC_KEY)return err("Online payment is not set up yet.");
   try{await loadPaystack()}catch(e){return err(e.message)}
   err("");
@@ -2660,7 +2686,7 @@ $("#payGo").onclick=async()=>{
   try{localStorage.setItem("namsa_pay_ref",ref)}catch{}
   PaystackPop.setup({
     key:CONFIG.PAYSTACK_PUBLIC_KEY,email,amount:Math.round(amt*100),currency:"GHS",ref,
-    metadata:{custom_fields:[{display_name:"Student ID",variable_name:"index_number",value:idLabel},{display_name:"Full name",variable_name:"full_name",value:name},{display_name:"T-shirt",variable_name:"tshirt",value:shirt?"yes":"no"},{display_name:"Green book",variable_name:"greenbook",value:book?"yes":"no"},{display_name:"Cap",variable_name:"cap",value:cap?"yes":"no"},{display_name:"Tote",variable_name:"tote",value:tote?"yes":"no"},{display_name:"Shirt size",variable_name:"tshirt_size",value:shirt?shirtSize:""},{display_name:"Shirt style",variable_name:"tshirt_style",value:shirt?shirtStyle:""},{display_name:"Shirt colour",variable_name:"tshirt_color",value:shirt?shirtColor:""},{display_name:"Batch",variable_name:"year_batch",value:cv.year_batch},{display_name:"Intake",variable_name:"intake",value:cv.intake},{display_name:"Program",variable_name:"program",value:cv.program},{display_name:"Program type",variable_name:"program_type",value:cv.program_type},{display_name:"Level",variable_name:"level",value:cv.level}],tshirt:shirt},
+    metadata:{custom_fields:[{display_name:"Student ID",variable_name:"index_number",value:idLabel},{display_name:"Purpose",variable_name:"purpose",value:PAYMODE==="dept"?"Department registration (also counts as NAMSA dues)":PAYMODE==="shop"?"NAMSA shop":"NAMSA dues (also counts as department registration)"},{display_name:"Full name",variable_name:"full_name",value:name},{display_name:"T-shirt",variable_name:"tshirt",value:shirt?"yes":"no"},{display_name:"Green book",variable_name:"greenbook",value:book?"yes":"no"},{display_name:"Cap",variable_name:"cap",value:cap?"yes":"no"},{display_name:"Tote",variable_name:"tote",value:tote?"yes":"no"},{display_name:"Shirt size",variable_name:"tshirt_size",value:shirt?shirtSize:""},{display_name:"Shirt style",variable_name:"tshirt_style",value:shirt?shirtStyle:""},{display_name:"Shirt colour",variable_name:"tshirt_color",value:shirt?shirtColor:""},{display_name:"Batch",variable_name:"year_batch",value:cv.year_batch},{display_name:"Intake",variable_name:"intake",value:cv.intake},{display_name:"Program",variable_name:"program",value:cv.program},{display_name:"Program type",variable_name:"program_type",value:cv.program_type},{display_name:"Level",variable_name:"level",value:cv.level}],tshirt:shirt},
     callback:function(resp){paid=true;finishPay((resp&&resp.reference)||ref)},
     onClose:function(){if(!paid){err("Checking whether your payment went through…");finishPay(ref,0,true).then(ok=>{if(!ok)err("Payment window closed. If you already paid, wait a minute, then sign in with your student ID.")})}}
   }).openIframe();
@@ -3425,10 +3451,10 @@ $("#dlList").onclick=async()=>{
     toast("Preparing the list…");
     const min=num(settings.dues_min,50),rows=await loadList();
     const sh=await shirtSet(),bk=await bookSet(),cp=await extraSet("cap"),tb=await extraSet("tote");
-    const aoa=[["Index Number","Name","Year batch","Intake","Program","Program type","Level","Total Paid (GHS)","Semester covered","T-shirt","T-shirt style","T-shirt colour","T-shirt size","Green book","Cap / hat","Tote bag","Status"],...rows.map(r=>{const a=Number(r.amount_paid)||0;return[r.index_number,r.student_name||"",r.year_batch||"",r.intake||"",r.program||"",r.program_type||"",r.level||"",a,semFor(a),sh.has(r.index_number)?"Paid":"Not paid",(sh.get(r.index_number)||{}).style||"",(sh.get(r.index_number)||{}).color||"",(sh.get(r.index_number)||{}).size||"",bk.has(r.index_number)?"Bought":"No",cp.has(r.index_number)?"Bought":"No",tb.has(r.index_number)?"Bought":"No",a>=min?"Can open committees":"Below minimum"]})];
+    const aoa=[["Index Number","Name","Year batch","Intake","Program","Program type","Level","Total Paid (GHS)","Semester covered","T-shirt","T-shirt style","T-shirt colour","T-shirt size","Green book","Cap / hat","Tote bag","Status","Department registration"],...rows.map(r=>{const a=Number(r.amount_paid)||0;return[r.index_number,r.student_name||"",r.year_batch||"",r.intake||"",r.program||"",r.program_type||"",r.level||"",a,semFor(a),sh.has(r.index_number)?"Paid":"Not paid",(sh.get(r.index_number)||{}).style||"",(sh.get(r.index_number)||{}).color||"",(sh.get(r.index_number)||{}).size||"",bk.has(r.index_number)?"Bought":"No",cp.has(r.index_number)?"Bought":"No",tb.has(r.index_number)?"Bought":"No",a>=min?"Can open committees":"Below minimum",a>=deptYear()?"Registered: full academic year":a>=deptSem()?"Registered: one semester":"Not registered"]})];
     const pays=await fetchAll(CONFIG.PAYMENTS,"reference,index_number,student_name,email,amount,paid_at","paid_at");
     const pa=[["Index Number","Name","Email","Amount (GHS)","Date","Reference"],...pays.map(r=>[r.index_number,r.student_name||"",r.email||"",Number(r.amount),new Date(r.paid_at).toLocaleString(),r.reference])];
-    const sheets=[["Paid list",aoa,[22,34,12,12,12,14,8,16,18,12,14,14,12,12,10,10,22]],["Payments",pa,[20,30,30,14,22,30]]];
+    const sheets=[["Paid list",aoa,[22,34,12,12,12,14,8,16,18,12,14,14,12,12,10,10,22,28]],["Payments",pa,[20,30,30,14,22,30]]];
     try{
       let ts;
       try{ts=await fetchAll(CONFIG.TSHIRTS,"reference,index_number,student_name,email,amount,paid_at,size,style,color","paid_at")}
