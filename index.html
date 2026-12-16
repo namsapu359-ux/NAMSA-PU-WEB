@@ -695,15 +695,15 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <div class="hlogo" id="heroLogo"></div>
-        <span class="kicker">Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU)</span>
-        <h1>Welcome to <em>NAMSA-PU</em></h1>
-        <p>The NAMSA-PU Official Website: the digital platform of the Nursing and Midwifery Students’ Association, Pentecost University. Report issues, complete forms, submit suggestions, meet our leaders and explore all association services.</p>
+        <span class="kicker" data-edit="hero_kicker" data-label="Front page: line above the title">Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU)</span>
+        <h1><span data-edit="hero_welcome" data-label="Front page: title (first part)">Welcome to</span> <em data-edit="hero_name" data-label="Front page: title (highlighted name)">NAMSA-PU</em></h1>
+        <p data-edit="hero_text" data-label="Front page: welcome paragraph">The NAMSA-PU Official Website: the digital platform of the Nursing and Midwifery Students’ Association, Pentecost University. Report issues, complete forms, submit suggestions, meet our leaders and explore all association services.</p>
         <div class="acts">
-          <a class="btn light" href="#leadership">Meet our leaders</a>
-          <a class="btn ghost" href="#committees">Open committees</a>
-          <button type="button" class="btn ghost" id="heroPay">💳 Pay dues</button>
-          <button type="button" class="btn ghost" id="heroShop">🛍️ NAMSA shop</button>
-          <button type="button" class="btn ghost" id="heroDept">🏫 Department registration</button>
+          <a class="btn light" href="#leadership" data-edit="btn_leaders" data-label="Front page button: leaders">Meet our leaders</a>
+          <a class="btn ghost" href="#committees" data-edit="btn_committees" data-label="Front page button: committees">Open committees</a>
+          <button type="button" class="btn ghost" id="heroPay" data-edit="btn_pay" data-label="Front page button: pay dues">💳 Pay dues</button>
+          <button type="button" class="btn ghost" id="heroShop" data-edit="btn_shop" data-label="Front page button: shop">🛍️ NAMSA shop</button>
+          <button type="button" class="btn ghost" id="heroDept" data-edit="btn_dept" data-label="Front page button: department registration">🏫 Department registration</button>
         </div>
         <div class="stats">
           <div><b id="stC">0</b><span>Committees</span></div>
@@ -733,14 +733,14 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
 
   <section id="announcements" hidden>
     <div class="wrap">
-      <div class="sec-h"><span class="eyebrow">Stay informed</span><h2>Announcements</h2><p>The latest news from NAMSA-PU.</p></div>
+      <div class="sec-h"><span class="eyebrow" data-edit="ann_eyebrow" data-label="Announcements section: small label">Stay informed</span><h2 data-edit="ann_title" data-label="Announcements section: heading">Announcements</h2><p data-edit="ann_text" data-label="Announcements section: sentence">The latest news from NAMSA-PU.</p></div>
       <div id="annList"></div>
     </div>
   </section>
 
   <section id="activities" class="band" hidden>
     <div class="wrap">
-      <div class="sec-h"><span class="eyebrow">On campus</span><h2>Campus activities</h2><p>Pictures and short videos of what is going on.</p></div>
+      <div class="sec-h"><span class="eyebrow" data-edit="act_eyebrow" data-label="Campus activities section: small label">On campus</span><h2 data-edit="act_title" data-label="Campus activities section: heading">Campus activities</h2><p data-edit="act_text" data-label="Campus activities section: sentence">Pictures and short videos of what is going on.</p></div>
       <div class="acgrid" id="acGrid"></div>
       <div class="row" style="justify-content:center;margin-top:16px"><button class="btn alt" id="acMore" hidden>Show more</button></div>
     </div>
@@ -749,7 +749,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
   <section id="leadership">
     <div class="adbg" data-slot="leaders" hidden></div>
     <div class="wrap">
-      <div class="sec-h"><span class="eyebrow">The people</span><h2>Current executives</h2><p>The people who serve and have served NAMSA-PU.</p></div>
+      <div class="sec-h"><span class="eyebrow" data-edit="lead_eyebrow" data-label="Leadership section: small label">The people</span><h2 data-edit="lead_title" data-label="Leadership section: heading">Current executives</h2><p data-edit="lead_text" data-label="Leadership section: sentence">The people who serve and have served NAMSA-PU.</p></div>
       <p id="leadFacts" class="lead-facts"></p>
       <div id="leadShow"></div>
       <div id="leaders"></div>
@@ -759,7 +759,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
   <section id="committees" class="band">
     <div class="adbg" data-slot="committees" hidden></div>
     <div class="wrap">
-      <div class="sec-h"><span class="eyebrow">Platforms</span><h2>Committee platforms</h2><p>Visit a committee to report an issue.</p></div>
+      <div class="sec-h"><span class="eyebrow" data-edit="comm_eyebrow" data-label="Committees section: small label">Platforms</span><h2 data-edit="comm_title" data-label="Committees section: heading">Committee platforms</h2><p data-edit="comm_text" data-label="Committees section: sentence">Visit a committee to report an issue.</p></div>
       <div class="search">
         <span aria-hidden="true">🔍</span>
         <input id="q" type="search" placeholder="Search committees…" aria-label="Search committees" autocomplete="off">
@@ -778,15 +778,15 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
 
   <section id="about" class="about">
     <div class="wrap">
-      <div class="tile"><div class="tic">🤝</div><b>Student-centred</b><p>Every committee works to support nursing and midwifery students.</p></div>
-      <div class="tile"><div class="tic">🔗</div><b>Independent platforms</b><p>Each committee runs its own website. This portal connects them.</p></div>
-      <div class="tile"><div class="tic">📱</div><b>Works everywhere</b><p>Use the portal on your phone, tablet or computer.</p></div>
+      <div class="tile"><div class="tic">🤝</div><b data-edit="about1_title" data-label="About box 1: title">Student-centred</b><p data-edit="about1_text" data-label="About box 1: text">Every committee works to support nursing and midwifery students.</p></div>
+      <div class="tile"><div class="tic">🔗</div><b data-edit="about2_title" data-label="About box 2: title">Independent platforms</b><p data-edit="about2_text" data-label="About box 2: text">Each committee runs its own website. This portal connects them.</p></div>
+      <div class="tile"><div class="tic">📱</div><b data-edit="about3_title" data-label="About box 3: title">Works everywhere</b><p data-edit="about3_text" data-label="About box 3: text">Use the portal on your phone, tablet or computer.</p></div>
     </div>
   </section>
 <section id="archives" class="band">
   <div class="wrap">
-    <div class="sec-h"><span class="eyebrow">Our history and records</span><h2>NAMSA Archives</h2>
-      <p>The history of NAMSA-PU and the end-of-term report of every administration: what it achieved, what was still in progress, and what the next administration should expect. Tap a box to read it.</p></div>
+    <div class="sec-h"><span class="eyebrow" data-edit="arc_eyebrow" data-label="Archives section: small label">Our history and records</span><h2 data-edit="arc_title" data-label="Archives section: heading">NAMSA Archives</h2>
+      <p data-edit="arc_text" data-label="Archives section: sentence">The history of NAMSA-PU and the end-of-term report of every administration: what it achieved, what was still in progress, and what the next administration should expect. Tap a box to read it.</p></div>
     <div id="arcBoxes"></div>
   </div>
 </section>
@@ -794,17 +794,17 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
 
 <section id="contactSec" hidden>
   <div class="wrap">
-    <div class="sec-h"><span class="eyebrow">Get in touch</span><h2>Contact NAMSA</h2><p>Call or write to us.</p></div>
+    <div class="sec-h"><span class="eyebrow" data-edit="contact_eyebrow" data-label="Contact section: small label">Get in touch</span><h2 data-edit="contact_title" data-label="Contact section: heading">Contact NAMSA</h2><p data-edit="contact_text" data-label="Contact section: sentence">Call or write to us.</p></div>
     <div class="acgrid" id="conList"></div>
   </div>
 </section>
 
 <footer>
   <div class="wrap fgrid">
-    <div><div id="fLogo"></div><h4>NAMSA-PU Official Website</h4><p>The official website of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU).</p></div>
+    <div><div id="fLogo"></div><h4 data-edit="foot_title" data-label="Footer: heading">NAMSA-PU Official Website</h4><p data-edit="foot_text" data-label="Footer: description">The official website of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU).</p></div>
     <div><h4>Explore</h4><a href="#home">Home</a><a href="#leadership">Leadership</a><a href="#committees">Committees</a>
          <a href="#archives">NAMSA Archives</a><a href="#about">About</a><a href="#contact">Contact</a></div>
-    <div id="contact"><h4>Contact us</h4><a href="mailto:namsapu359@gmail.com">✉ namsapu359@gmail.com</a><a href="tel:+233209684674">📞 0209684674</a><address style="font-style:normal;margin-top:8px;opacity:.92">📍 Pentecost University, PO Box 001, Accra, Ghana</address></div>
+    <div id="contact"><h4>Contact us</h4><a href="mailto:namsapu359@gmail.com">✉ namsapu359@gmail.com</a><a href="tel:+233209684674">📞 0209684674</a><address style="font-style:normal;margin-top:8px;opacity:.92" data-edit="foot_address" data-label="Footer: address">📍 Pentecost University, PO Box 001, Accra, Ghana</address></div>
     
   </div>
   <div class="wrap copy">© <span id="yr"></span> NAMSA-PU. All rights reserved.<br>This website was created and developed by <b>Anim Emmanuel</b> · <a href="tel:+233209684674" style="color:inherit">📞 0209684674</a></div>
@@ -859,6 +859,11 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     </div>
 
     <div class="atab" id="tab-pictures">
+      <div class="panel" id="txtPanel">
+        <div class="adm-top"><div><h2>Website text</h2><p style="color:var(--muted)">Every piece of writing on the front page is listed here. Tap <b>Clear</b>, paste your new words, then tap <b>Save website text</b>. Leave a box empty to go back to the original words.</p></div><div class="adm-acts"><button class="btn" id="txtSave" type="button">Save website text</button></div></div>
+        <div id="txtList"></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="txtSave2" type="button">Save website text</button></div>
+      </div>
       <div class="panel">
         <div class="adm-top"><div><h2>NAMSA logo</h2><p style="color:var(--muted)">Shown in the header, the front page and the footer.</p></div></div>
         <div class="item">
@@ -934,7 +939,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
 
     <div class="atab" id="tab-newpay">
       <div class="panel">
-        <div class="adm-top"><div><h2>New payments</h2><p style="color:var(--muted)">When someone pays, they can sign in at once, but they only appear on the existing lists after you tap <b>Add to existing list</b>. Tap <b>Remove</b> if the payment should not count: the name is kept off the list and the amount is taken back from that student. If you remove a payment, refund the money yourself in Paystack. Only the Super admin sees this tab.</p></div><div class="adm-acts"><button class="btn alt" id="npRefresh" type="button">Refresh</button></div></div>
+        <div class="adm-top"><div><h2>New payments</h2><p style="color:var(--muted)">Every payment goes straight onto the existing lists. Nobody has to confirm it. This tab only appears here for a moment while the payment is being added. Use <b>Remove</b> on a list only if a payment should not count: the name is kept off the list and the amount is taken back from that student. If you remove a payment, refund the money yourself in Paystack. Only the Super admin sees this tab.</p></div><div class="adm-acts"><button class="btn alt" id="npRefresh" type="button">Refresh</button></div></div>
       </div>
       <div class="panel"><div class="adm-top"><h3 style="margin:0">Dues payments waiting</h3><div class="adm-acts"><button class="btn" id="npAddAllDues" type="button">Add all to existing list</button></div></div><div id="npDues" style="margin-top:10px"></div></div>
       <div class="panel"><div class="adm-top"><h3 style="margin:0">Store orders waiting</h3><div class="adm-acts"><button class="btn" id="npAddAllOrders" type="button">Add all to existing list</button></div></div><div id="npOrders" style="margin-top:10px"></div></div>
@@ -988,6 +993,8 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
         <label for="psUrl" style="margin-top:0">Paystack payment link</label><input type="url" id="psUrl" placeholder="https://paystack.com/pay/your-page">
         <label for="psFull">Full NAMSA dues (GH₵)</label><input type="text" id="psFull" inputmode="decimal" placeholder="100">
         <label for="psMin">Minimum paid to open locked committees (GH₵)</label><input type="text" id="psMin" inputmode="decimal" placeholder="50">
+        <label for="psDeptSem">Department registration: one semester (GH₵)</label><input type="text" id="psDeptSem" inputmode="decimal" placeholder="50">
+        <label for="psDeptYear">Department registration: full academic year (GH₵)</label><input type="text" id="psDeptYear" inputmode="decimal" placeholder="100">
         <label for="psShirt">T-shirt price (GH₵)</label><input type="text" id="psShirt" inputmode="decimal" placeholder="50">
         <label for="psLaco">Lacoste price (GH₵)</label><input type="text" id="psLaco" inputmode="decimal" placeholder="70">
         <label for="psShirt100">Level 100 T-shirt price (GH₵)</label><input type="text" id="psShirt100" inputmode="decimal" placeholder="20">
@@ -1440,9 +1447,47 @@ async function load(){
     const ad1=await sb.from(CONFIG.ADVERTS).select("*").eq("active",true).order("created_at",{ascending:false});
     adverts=ad1.error?[]:ad1.data;
   }
-  render();renderPeople();renderAdmin();renderBrand();renderSlides();renderCampus();renderContacts();renderAdverts();renderArchives();updateCount();if($("#storeO").classList.contains("show"))renderStoreView();
+  applyTexts();renderTextEditor();render();renderPeople();renderAdmin();renderBrand();renderSlides();renderCampus();renderContacts();renderAdverts();renderArchives();updateCount();if($("#storeO").classList.contains("show"))renderStoreView();
   loadLinks();
 }
+
+/* ---- editable website text: the admin can change any marked text; blank means the original ---- */
+const norm=t=>String(t||"").replace(/\s+/g," ").trim();
+function applyTexts(){
+  document.querySelectorAll("[data-edit]").forEach(el=>{
+    if(el.dataset.orig===undefined)el.dataset.orig=norm(el.textContent);
+    const v=settings["txt_"+el.dataset.edit];
+    el.textContent=v?v:el.dataset.orig;
+  });
+}
+function renderTextEditor(){
+  const box=$("#txtList");if(!box||box.contains(document.activeElement))return;
+  box.innerHTML=[...document.querySelectorAll("[data-edit]")].map(el=>{
+    const k=el.dataset.edit,txt=norm(el.textContent);
+    return `<div class="item" style="display:block"><label for="txt_${esc(k)}" style="margin-top:0">${esc(el.dataset.label||k)}${settings["txt_"+k]?' <b style="color:#0a7a43">(changed)</b>':""}</label><textarea id="txt_${esc(k)}" data-txt="${esc(k)}" maxlength="600" rows="${txt.length>120?4:2}">${esc(txt)}</textarea><div class="row" style="margin-top:6px"><button class="btn alt" type="button" data-txtclear="${esc(k)}">Clear</button><button class="btn alt" type="button" data-txtreset="${esc(k)}">Restore original</button></div></div>`;
+  }).join("");
+}
+async function saveTexts(){
+  const up=[],del=[];
+  document.querySelectorAll("#txtList textarea[data-txt]").forEach(t=>{
+    const k=t.dataset.txt,el=document.querySelector('[data-edit="'+k+'"]');if(!el)return;
+    const v=norm(t.value),had=settings["txt_"+k];
+    if(!v||v===el.dataset.orig){if(had!==undefined)del.push("txt_"+k)}
+    else if(v!==had)up.push({key:"txt_"+k,value:v});
+  });
+  if(!up.length&&!del.length)return toast("Nothing was changed");
+  if(up.length){const {error}=await sb.from(CONFIG.SETTINGS).upsert(up);if(error)return toast("Failed: "+error.message)}
+  if(del.length){const {error}=await sb.from(CONFIG.SETTINGS).delete().in("key",del);if(error)return toast("Failed: "+error.message)}
+  toast("Website text saved");load();
+}
+$("#txtPanel").addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest("#txtSave,#txtSave2"))return saveTexts();
+  const c=t.closest("[data-txtclear]");
+  if(c){const ta=document.getElementById("txt_"+c.dataset.txtclear);if(ta){ta.value="";ta.focus()}return}
+  const r=t.closest("[data-txtreset]");
+  if(r){const el=document.querySelector('[data-edit="'+r.dataset.txtreset+'"]'),ta=document.getElementById("txt_"+r.dataset.txtreset);if(el&&ta)ta.value=el.dataset.orig||""}
+});
 
 /* ---- announcements and campus activities ---- */
 let acShown=12;
@@ -2743,17 +2788,18 @@ $("#cfmGo").onclick=async()=>{
 function renderPayAdmin(){
   $("#psUrl").value=settings.paystack_url||"";
   $("#psFull").value=settings.dues_full||"100";
-  $("#psMin").value=settings.dues_min||"50";
+  $("#psMin").value=settings.dues_min||"50";$("#psDeptSem").value=settings.dept_sem_fee||"50";$("#psDeptYear").value=settings.dept_year_fee||"100";
   $("#psShirt").value=settings.tshirt_price||"50";$("#psLaco").value=settings.lacoste_price||"70";
   $("#psBook").value=settings.greenbook_price||"60";$("#psCap").value=settings.cap_price||"30";$("#psTote").value=settings.tote_price||"20";
   $("#psShirt100").value=settings.tshirt_price_l100||"20";$("#psLaco100").value=settings.lacoste_price_l100||"30";
 }
 $("#paySave").onclick=async()=>{
-  const url=$("#psUrl").value.trim(),full=parseFloat($("#psFull").value),min=parseFloat($("#psMin").value),shirt=parseFloat($("#psShirt").value),laco=parseFloat($("#psLaco").value),shirt1=parseFloat($("#psShirt100").value),laco1=parseFloat($("#psLaco100").value),gb=parseFloat($("#psBook").value),cp=parseFloat($("#psCap").value),tb=parseFloat($("#psTote").value);
+  const url=$("#psUrl").value.trim(),full=parseFloat($("#psFull").value),min=parseFloat($("#psMin").value),dsem=parseFloat($("#psDeptSem").value),dyear=parseFloat($("#psDeptYear").value),shirt=parseFloat($("#psShirt").value),laco=parseFloat($("#psLaco").value),shirt1=parseFloat($("#psShirt100").value),laco1=parseFloat($("#psLaco100").value),gb=parseFloat($("#psBook").value),cp=parseFloat($("#psCap").value),tb=parseFloat($("#psTote").value);
   if(url&&!safeUrl(url))return toast("The payment link must start with https://");
   if(!(full>0)||!(min>0)||min>full)return toast("Enter valid amounts. The minimum cannot be more than the full dues.");
+  if(!(dsem>0)||!(dyear>0)||dsem>dyear)return toast("Enter valid registration fees. One semester cannot cost more than the full year.");
   if(!(shirt>0&&laco>0&&shirt1>0&&laco1>0&&gb>0&&cp>0&&tb>0))return toast("Enter every price: T-shirt, Lacoste, green book, cap and tote bag.");
-  const {error}=await sb.from(CONFIG.SETTINGS).upsert([{key:"paystack_url",value:url},{key:"dues_full",value:String(full)},{key:"dues_min",value:String(min)},{key:"tshirt_price",value:String(shirt)},{key:"lacoste_price",value:String(laco)},{key:"tshirt_price_l100",value:String(shirt1)},{key:"lacoste_price_l100",value:String(laco1)},{key:"greenbook_price",value:String(gb)},{key:"cap_price",value:String(cp)},{key:"tote_price",value:String(tb)}]);
+  const {error}=await sb.from(CONFIG.SETTINGS).upsert([{key:"paystack_url",value:url},{key:"dues_full",value:String(full)},{key:"dues_min",value:String(min)},{key:"dept_sem_fee",value:String(dsem)},{key:"dept_year_fee",value:String(dyear)},{key:"tshirt_price",value:String(shirt)},{key:"lacoste_price",value:String(laco)},{key:"tshirt_price_l100",value:String(shirt1)},{key:"lacoste_price_l100",value:String(laco1)},{key:"greenbook_price",value:String(gb)},{key:"cap_price",value:String(cp)},{key:"tote_price",value:String(tb)}]);
   if(error)return toast("Failed: "+error.message);
   toast("Payment settings saved");load();
 };
@@ -3851,7 +3897,7 @@ function npBadge(){
   const b=document.querySelector('#admTabs button[data-tab="newpay"]');if(b)b.textContent="New payments"+(npCount()?" ("+npCount()+")":"");
   document.querySelectorAll(".npbanner").forEach(el=>{
     const show=myRole==="super"&&npCount()>0;el.hidden=!show;
-    if(show)el.innerHTML=`<span>🔔 ${npCount()} new payment(s) are waiting to be added to the existing list.</span><button class="btn" data-gonp type="button">Review now</button>`;
+    if(show)el.innerHTML=`<span>🔔 ${npCount()} new payment(s) are being added to the existing list automatically.</span><button class="btn" data-gonp type="button">Review now</button>`;
   });
 }
 async function loadNewPay(silent){
@@ -3859,13 +3905,27 @@ async function loadNewPay(silent){
   const r=await sso("/admin/payment-review",{action:"list"});
   if(!r.ok){if(!silent)toast(r.error||"Could not load the new payments");return}
   const before=npCount();NP={payments:r.payments||[],orders:r.orders||[]};
-  npBadge();renderNewPay();
-  if(silent&&npCount()>before){const dn=NP.payments.length,on=NP.orders.length;notify("New payment waiting",[dn&&dn+" dues payment(s)",on&&on+" store order(s)"].filter(Boolean).join(" and ")+" for your approval","newpay")}
+  npBadge();renderNewPay();npAutoApprove();
+  if(silent&&npCount()>before){const dn=NP.payments.length,on=NP.orders.length;notify("New payment waiting",[dn&&dn+" dues payment(s)",on&&on+" store order(s)"].filter(Boolean).join(" and ")+" (added automatically)","newpay")}
 }
 function renderNewPay(){
   const when=d=>{try{return new Date(d).toLocaleString()}catch{return ""}};
   $("#npDues").innerHTML=NP.payments.length?NP.payments.map(p=>`<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(p.student_name||"")} · ${esc(p.index_number||"")}</b><span>${cedi(Number(p.amount))}${p.new_person?'<span class="chipnew">New person</span>':''}</span></div><small class="hint">${esc(when(p.paid_at))}${p.covers?" · "+esc(p.covers):""}${p.email?" · "+esc(p.email):""}<br>${esc([p.year_batch&&p.year_batch+" batch",p.intake&&p.intake+" intake",p.program,p.program_type,p.level&&"Level "+p.level].filter(Boolean).join(" · "))}</small><div class="row" style="margin-top:8px"><button class="btn" data-npadd="${esc(p.reference)}" type="button">✅ Add to existing list</button><button class="btn red" data-nprem="${esc(p.reference)}" type="button">🗑 Remove</button></div></div>`).join(""):'<div class="empty">No dues payments are waiting.</div>';
   $("#npOrders").innerHTML=NP.orders.length?NP.orders.map(o=>{const its=Array.isArray(o.items)?o.items:[];return `<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(o.student_name||"")} · ${esc(o.index_number||"")}</b><span>${cedi(Number(o.total))} ${o.status==="paid"?"✅":'<span style="color:#b91c1c;font-weight:700">⚠ check amount</span>'}</span></div><small class="hint">${esc(when(o.created_at))}${o.phone?" · "+esc(o.phone):""}</small><div style="margin:6px 0">${its.map(l=>`${esc(l.name)} × ${esc(l.qty)}${[l.size,l.color].some(Boolean)?" ("+esc([l.size,l.color].filter(Boolean).join(", "))+")":""}`).join("<br>")}</div><div class="row"><button class="btn" data-npaddo="${esc(o.reference)}" type="button">✅ Add to existing list</button><button class="btn red" data-npremo="${esc(o.reference)}" type="button">🗑 Remove</button></div></div>`}).join(""):'<div class="empty">No store orders are waiting.</div>';
+}
+/* every payment goes through: no confirmation step. The database already lists new payments by itself; this is the safety net. */
+let npAutoBusy=false,npAutoFail=false;
+async function npAutoApprove(){
+  if(npAutoBusy||npAutoFail||myRole!=="super")return;
+  const pr=NP.payments.map(x=>x.reference),or=NP.orders.filter(o=>o.status==="paid").map(o=>o.reference);
+  if(!pr.length&&!or.length)return;
+  npAutoBusy=true;
+  try{
+    if(pr.length){const r=await sso("/admin/payment-review",{action:"approve",kind:"payment",refs:pr,all:false});if(!r.ok)npAutoFail=true}
+    if(or.length){const r=await sso("/admin/payment-review",{action:"approve",kind:"order",refs:or,all:false});if(!r.ok)npAutoFail=true}
+  }catch{npAutoFail=true}
+  npAutoBusy=false;
+  if(!npAutoFail){setTimeout(()=>loadNewPay(true),600);refreshDues();loadStoreAdmin()}
 }
 async function npAct(action,kind,refs,all){
   const r=await sso("/admin/payment-review",{action,kind,refs,all:!!all});
