@@ -1126,8 +1126,17 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
 <div class="overlay" id="loginO" data-nosnippet>
   <div class="modal" role="dialog" aria-label="Admin login">
     <h3>🔐 Admin login</h3>
-    <label for="em">Email</label><input type="email" id="em" autocomplete="username">
-    <label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password">
+    <div id="pwBox">
+      <label for="em">Email</label><input type="email" id="em" autocomplete="username">
+      <label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password">
+    </div>
+    <div id="mfaBox" hidden>
+      <p class="hint" id="mfaMsg"></p>
+      <div id="mfaQr" style="text-align:center"></div>
+      <p class="hint" id="mfaSecret" style="word-break:break-all;text-align:center"></p>
+      <label for="mfaCode">6-digit code from Google Authenticator</label>
+      <input type="text" id="mfaCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456">
+    </div>
     <div class="err" id="loginErr"></div>
     <div class="row"><button class="btn alt" data-close>Cancel</button><button class="btn" id="loginGo">Log in</button></div>
   </div>
@@ -1893,12 +1902,12 @@ function adminEntry(e){
    Admin:   only emails in the admin list (checked in the database). 5 wrong passwords lock the box for 5 minutes.
    Student: signs in with a one-time code sent to the email registered on the NAMSA roster. The student ID is
             decided by the server from that verified email. Students never type an ID.
-   Both sessions end after 15 idle minutes or when the browser tab is closed. */
+   Admin sessions end after 15 idle minutes, student (committee) sessions after 1 idle hour, or when the browser tab is closed. */
 const mem={};
 const sget=k=>{try{return sessionStorage.getItem(k)}catch{return mem[k]??null}};
 const sset=(k,v)=>{try{sessionStorage.setItem(k,String(v))}catch{mem[k]=String(v)}};
-let idleT;const IDLE_MS=15*60*1000;
-function bumpIdle(){clearTimeout(idleT);if(session||stu)idleT=setTimeout(()=>doSignOut("Signed out after 15 minutes of inactivity"),IDLE_MS)}
+let idleT;const IDLE_ADMIN_MS=15*60*1000,IDLE_STUDENT_MS=60*60*1000;
+function bumpIdle(){clearTimeout(idleT);if(session||stu){const adm=!!session;idleT=setTimeout(()=>doSignOut(adm?"Signed out after 15 minutes of inactivity":"Signed out after 1 hour of inactivity"),adm?IDLE_ADMIN_MS:IDLE_STUDENT_MS)}}
 ["click","keydown","touchstart"].forEach(ev=>addEventListener(ev,bumpIdle,{passive:true}));
 
 function paintAuth(){
@@ -1915,6 +1924,7 @@ async function handleAuth(s){
   if(!s||!sb){session=null;paintAuth();return "none"}
   let admin=false;
   try{const r=await sb.rpc("is_namsa_admin");admin=!r.error&&r.data===true}catch{}
+  if(admin&&ADMIN_MFA&&await aalOf()!=="aal2")admin=false;   /* password alone is not enough: the Google Authenticator code is required */
   if(admin){
     session=s;stu=null;stuToken="";
     try{const rr=await sb.rpc("namsa_my_role");myRole=(!rr.error&&rr.data)?String(rr.data):"super"}catch{myRole="super"}
@@ -1957,7 +1967,12 @@ async function login(){
     return err(m+(/confirm/i.test(m)?" In Supabase open Authentication, Users, and confirm this user.":""));
   }
   sset("namsa_fails",0);$("#pw").value="";
-  await handleAuth(data.session);
+  if(ADMIN_MFA){const st=await startMfa();if(st==="wait")return}
+  await finishAdmin(data.session);
+}
+async function finishAdmin(sess){
+  const err=m=>$("#loginErr").textContent=m;
+  await handleAuth(sess);
   if(session){close();toast("Signed in");openAdmin()}
   else{
     err("This account is not an admin. Students use the Student sign in button.");
@@ -1965,7 +1980,51 @@ async function login(){
     paintAuth();
   }
 }
-$("#loginGo").onclick=login;
+/* ---- Google Authenticator (two-step login) for admins ---- */
+const ADMIN_MFA=true;   /* set to false only if you want to switch the Google Authenticator step off */
+let mfaStep=null,mfaFails=0;
+async function aalOf(){try{const {data}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();return data&&data.currentLevel}catch{return null}}
+function mfaUi(on){$("#mfaBox").hidden=!on;$("#pwBox").hidden=on;$("#loginGo").textContent=on?"Verify":"Log in";if(on){$("#mfaCode").value="";setTimeout(()=>$("#mfaCode").focus(),50)}}
+async function mfaCancel(){mfaStep=null;mfaFails=0;mfaUi(false);try{await sb.auth.signOut()}catch{}}
+async function startMfa(){
+  const err=m=>$("#loginErr").textContent=m;
+  const lvl=await aalOf();if(lvl==="aal2")return "done";
+  const {data:fl,error:fe}=await sb.auth.mfa.listFactors();
+  if(fe){await mfaCancel();err("Could not check the two-step login: "+fe.message);return "wait"}
+  const ver=(fl.totp||[]).find(f=>f.status==="verified");
+  $("#mfaQr").innerHTML="";$("#mfaSecret").textContent="";
+  if(ver){
+    mfaStep={factorId:ver.id};
+    $("#mfaMsg").textContent="Open Google Authenticator and type the 6-digit code for NAMSA-PU.";
+    mfaUi(true);err("");return "wait";
+  }
+  for(const f of (fl.all||[]))if(f.factor_type==="totp"&&f.status==="unverified"){try{await sb.auth.mfa.unenroll({factorId:f.id})}catch{}}
+  const {data:en,error:ee}=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"NAMSA-PU admin "+Date.now()});
+  if(ee||!en){await mfaCancel();err("Two-step login could not start"+(ee?": "+ee.message:"")+". In Supabase open Authentication, Sign In / Providers, and make sure Multi-Factor (TOTP) is on.");return "wait"}
+  mfaStep={factorId:en.id};
+  $("#mfaMsg").textContent="First time: open Google Authenticator, tap +, scan this picture, then type the 6-digit code it shows.";
+  const im=new Image();im.src=en.totp.qr_code;im.alt="Scan this QR code with Google Authenticator";im.width=190;im.height=190;$("#mfaQr").appendChild(im);
+  $("#mfaSecret").textContent="Cannot scan? Type this key into the app: "+en.totp.secret;
+  mfaUi(true);err("");return "wait";
+}
+async function verifyMfa(){
+  const err=m=>$("#loginErr").textContent=m;
+  const code=$("#mfaCode").value.replace(/\D/g,"");
+  if(code.length!==6)return err("Type the 6-digit code from Google Authenticator.");
+  err("Checking…");
+  const {error}=await sb.auth.mfa.challengeAndVerify({factorId:mfaStep.factorId,code});
+  if(error){
+    mfaFails++;$("#mfaCode").value="";
+    if(mfaFails>=5){await mfaCancel();return err("Too many wrong codes. Start again.")}
+    return err("That code is not correct. Wait for a new code and try again.");
+  }
+  mfaStep=null;mfaFails=0;mfaUi(false);
+  const {data}=await sb.auth.getSession();
+  await finishAdmin(data.session);
+}
+$("#loginO").addEventListener("click",e=>{if(mfaStep&&e.target.closest("[data-close]"))mfaCancel()});
+$("#mfaCode").addEventListener("keydown",e=>{if(e.key==="Enter")verifyMfa()});
+$("#loginGo").onclick=()=>mfaStep?verifyMfa():login();
 $("#pw").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 $("#outBtn").onclick=()=>doSignOut();
 $("#navOut").onclick=()=>doSignOut();
@@ -2542,7 +2601,7 @@ function startStudent(session,student){
   try{sessionStorage.setItem("namsa_stu",JSON.stringify({session,student:stu}))}catch{}
   paintAuth();bumpIdle();
 }
-/* keep a student signed in while the tab stays open and the 30-minute session has not ended */
+/* keep a student signed in while the tab stays open and the session token has not ended */
 (function(){
   try{
     const v=JSON.parse(sessionStorage.getItem("namsa_stu")||"null");if(!v||!v.session)return;
