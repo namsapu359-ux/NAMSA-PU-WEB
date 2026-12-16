@@ -678,7 +678,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
       <button id="navStu">Student sign in</button>
-      <button id="adminBtn" aria-label="Admin login" title="Admin login" style="font-size:1.6rem;line-height:1;padding:6px 14px">.</button>
+      
       <button id="navOut" hidden style="color:#b42318">Sign out</button>
     </div>
   </nav>
@@ -803,7 +803,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <div><h4>Explore</h4><a href="#home">Home</a><a href="#leadership">Leadership</a><a href="#committees">Committees</a>
          <a href="#archives">NAMSA Archives</a><a href="#about">About</a><a href="#contact">Contact</a></div>
     <div id="contact"><h4>Contact us</h4><a href="mailto:namsapu359@gmail.com">✉ namsapu359@gmail.com</a><a href="tel:+233209684674">📞 0209684674</a><address style="font-style:normal;margin-top:8px;opacity:.92">📍 Pentecost University, PO Box 001, Accra, Ghana</address></div>
-    <div><a href="#" id="fAdmin" aria-label="Admin login" title="Admin login" style="display:inline-block;font-size:1.6rem;line-height:1;padding:6px 12px">.</a></div>
+    
   </div>
   <div class="wrap copy">© <span id="yr"></span> NAMSA-PU. All rights reserved.<br>This website was created and developed by <b>Anim Emmanuel</b> · <a href="tel:+233209684674" style="color:inherit">📞 0209684674</a></div>
 </footer>
@@ -1834,7 +1834,13 @@ function adminEntry(e){
   if(session){openAdmin();}
   else{$("#loginErr").textContent="";open("#loginO");setTimeout(()=>$("#em").focus(),50);}
 }
-$("#adminBtn").onclick=adminEntry;$("#fAdmin").onclick=adminEntry;
+/* The admin sign-in is no longer shown on the public page. Admins open it from their own address (the namsa-admin folder),
+   which sets a one-time flag and sends them here. There is no other way in from the public page. */
+(function(){
+  let go=false;
+  try{if(sessionStorage.getItem("namsa_admin_door")==="1"){sessionStorage.removeItem("namsa_admin_door");go=true}}catch{}
+  if(go)setTimeout(()=>adminEntry(),700);
+})();
 
 /* ---- sessions: admin and student ----
    Admin:   only emails in the admin list (checked in the database). 5 wrong passwords lock the box for 5 minutes.
