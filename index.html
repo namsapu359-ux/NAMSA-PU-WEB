@@ -19,11 +19,13 @@
 <link rel="canonical" href="https://namsapu.com/">
 
 <!-- icons: the official NAMSA-PU logo -->
-<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="shortcut icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 
 <!-- social sharing -->
 <meta property="og:type" content="website">
@@ -815,7 +817,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
   <div class="adm-head">
     <div class="adm-bar">
       <div class="adm-brand"><span class="logo">🛠️</span><div><b>NAMSA-PU Admin</b><small id="who"></small></div></div>
-      <div class="adm-acts"><button class="btn light" id="alertBtn" type="button">🔔 Alerts: on</button><button class="btn light" id="admView">← View site</button><button class="btn red" id="outBtn">Sign out</button></div>
+      <div class="adm-acts"><button class="btn light" id="alertBtn" type="button">🔔 Alerts: on</button><button class="btn light" id="pwBtn" type="button">🔑 Password</button><button class="btn light" id="admView">← View site</button><button class="btn red" id="outBtn">Sign out</button></div>
     </div>
     <div id="alertBar" hidden role="alert"></div>
     <div class="adm-tabs" id="admTabs">
@@ -1115,8 +1117,13 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
         <label for="admRole">Role</label><select id="admRole"><option value="finance">Finance (dues, payments, reports)</option><option value="store">Store manager (store only)</option><option value="security">Security officer (security only)</option><option value="adverts">Publicity (adverts, contacts, announcements)</option><option value="media">Media head (activities and website)</option><option value="super">Super admin (everything)</option></select>
         <label for="admPw">Password (at least 12 characters, with capital and small letters, a number and a symbol)</label>
         <div class="lrow"><input type="text" id="admPw" autocomplete="new-password" maxlength="72"><button class="btn alt" id="admGen" type="button">Generate</button></div>
-        <div class="hint" style="margin-top:4px">Leave the password empty to change only the role. Share the password with the person privately; they can sign in at once.</div>
+        <div class="hint" style="margin-top:4px">Leave the password empty to change only the role. Share the password with the person privately; they can sign in at once. On their first login each person scans their own Google Authenticator code, and they can change this password later with the 🔑 Password button.</div>
         <div class="row"><button class="btn" id="admAdd" type="button">Save person</button></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 6px">Starting a new administration</h3>
+        <p style="color:var(--muted);margin:0 0 10px">Log in with the Super admin account, tap <b>🔑 Password</b> to set a new Super admin password, then remove last year's team and add the new people above. Removing keeps every Super admin account and your own.</p>
+        <div class="row"><button class="btn red" id="teamReset" type="button">Remove the whole team (keep Super admins)</button></div>
       </div>
     </div>
   </div>
@@ -1129,6 +1136,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <div id="pwBox">
       <label for="em">Email</label><input type="email" id="em" autocomplete="username">
       <label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password">
+      <button type="button" id="forgotBtn" class="btn alt" style="margin-top:10px;width:100%">Forgot password?</button>
     </div>
     <div id="mfaBox" hidden>
       <p class="hint" id="mfaMsg"></p>
@@ -1139,6 +1147,20 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     </div>
     <div class="err" id="loginErr"></div>
     <div class="row"><button class="btn alt" data-close>Cancel</button><button class="btn" id="loginGo">Log in</button></div>
+  </div>
+</div>
+
+<!-- Change / reset password modal -->
+<div class="overlay" id="pwO" data-nosnippet>
+  <div class="modal" role="dialog" aria-label="Change password">
+    <h3 id="pwTitle">🔑 Change my password</h3>
+    <p class="hint" id="pwMsg"></p>
+    <div id="pwCodeBox" hidden><label for="pwCode">6-digit code from Google Authenticator</label><input type="text" id="pwCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"></div>
+    <label for="pwNew">New password</label><input type="password" id="pwNew" autocomplete="new-password" maxlength="72">
+    <label for="pwNew2">Type it again</label><input type="password" id="pwNew2" autocomplete="new-password" maxlength="72">
+    <div class="hint" style="margin-top:4px">At least 12 characters with a capital letter, a small letter, a number and a symbol.</div>
+    <div class="err" id="pwErr"></div>
+    <div class="row"><button class="btn alt" data-close>Cancel</button><button class="btn" id="pwGo" type="button">Save password</button></div>
   </div>
 </div>
 
@@ -2028,8 +2050,10 @@ $("#loginGo").onclick=()=>mfaStep?verifyMfa():login();
 $("#pw").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 $("#outBtn").onclick=()=>doSignOut();
 $("#navOut").onclick=()=>doSignOut();
+/* a password-reset link from the email brings the person back with a one-time token in the address */
+const RECOVERY=/[#&](type=recovery|error_code=)/.test(location.hash)&&/access_token=|error_code=/.test(location.hash);
 if(sb){
-  sb.auth.getSession().then(({data})=>handleAuth(data.session));
+  if(RECOVERY)startRecovery();else sb.auth.getSession().then(({data})=>handleAuth(data.session));
   sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")setTimeout(()=>handleAuth(null),0)});
 }
 
@@ -3216,6 +3240,74 @@ $("#adminsList").onclick=async e=>{
     if(!r.ok)return toast(r.error||"Failed");
     alert(gen?"New password for "+rs.dataset.areset+":\n\n"+pw+"\n\nCopy it now and share it privately.":"Password changed.");
   }
+};
+
+/* ---- change my password, forgot password, and starting a new administration ---- */
+const pwOk=p=>p.length>=12&&/[a-z]/.test(p)&&/[A-Z]/.test(p)&&/\d/.test(p)&&/[^A-Za-z0-9]/.test(p);
+let pwMode="change",pwFactor=null;
+const pwErr=m=>{$("#pwErr").textContent=m};
+function pwOpen(mode,factorId){
+  pwMode=mode;pwFactor=factorId||null;
+  $("#pwTitle").textContent=mode==="recover"?"🔑 Set a new password":"🔑 Change my password";
+  $("#pwCodeBox").hidden=!pwFactor;$("#pwNew").value="";$("#pwNew2").value="";$("#pwCode").value="";pwErr("");
+  $("#pwMsg").textContent=pwFactor?"Type the 6-digit code from Google Authenticator, then choose your new password.":"Choose your new password.";
+  close();open("#pwO");
+}
+$("#pwBtn").onclick=()=>pwOpen("change");
+$("#pwO").addEventListener("click",e=>{if(pwMode==="recover"&&e.target.closest("[data-close]")&&sb){try{sb.auth.signOut()}catch{}}});
+$("#pwGo").onclick=async()=>{
+  if(!sb)return pwErr("The portal is not connected to Supabase.");
+  const p1=$("#pwNew").value,p2=$("#pwNew2").value;
+  if(pwFactor){
+    const code=$("#pwCode").value.replace(/\D/g,"");
+    if(code.length!==6)return pwErr("Type the 6-digit code from Google Authenticator.");
+    const {error}=await sb.auth.mfa.challengeAndVerify({factorId:pwFactor,code});
+    if(error)return pwErr("That code is not correct. Wait for a new code and try again.");
+    pwFactor=null;$("#pwCodeBox").hidden=true;
+  }
+  if(!pwOk(p1))return pwErr("Use at least 12 characters with a capital letter, a small letter, a number and a symbol.");
+  if(p1!==p2)return pwErr("The two passwords are not the same.");
+  pwErr("Saving…");
+  const {error}=await sb.auth.updateUser({password:p1});
+  if(error)return pwErr(error.message+(/reauth|recent|nonce/i.test(error.message)?" Sign out, then use Forgot password on the login box.":""));
+  $("#pwNew").value="";$("#pwNew2").value="";
+  if(pwMode==="recover"){close();await doSignOut("Password changed. Please sign in with your new password.")}
+  else{close();toast("Your password was changed")}
+};
+$("#forgotBtn").onclick=async()=>{
+  const err=m=>$("#loginErr").textContent=m;
+  if(!sb)return err("The portal is not connected to Supabase.");
+  const email=$("#em").value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err("Type your admin email above first, then tap Forgot password.");
+  err("Sending…");
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/"});
+  err(error?"Could not send the email: "+error.message:"If this email belongs to an admin, a reset link was sent. Open it on this device. You will need your Google Authenticator code.");
+};
+/* a reset link from the email brings the person back to the site with a one-time token in the address */
+async function startRecovery(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  try{history.replaceState(null,"",location.pathname+location.search)}catch{}
+  const at=h.get("access_token"),rt=h.get("refresh_token");
+  if(!at||!rt){toast("This reset link has expired or is not valid. Request a new one with Forgot password.");return}
+  const {error}=await sb.auth.setSession({access_token:at,refresh_token:rt});
+  if(error){toast("This reset link has expired. Request a new one with Forgot password.");return}
+  let fid=null;
+  try{const {data}=await sb.auth.mfa.listFactors();const v=((data&&data.totp)||[]).find(f=>f.status==="verified");if(v)fid=v.id}catch{}
+  pwOpen("recover",fid);
+}
+$("#teamReset").onclick=async()=>{
+  if(myRole!=="super")return;
+  const r=await sso("/admin/team",{action:"list"});
+  if(!r.ok)return toast(r.error||"Could not load the team");
+  const me=(session.user.email||"").toLowerCase();
+  const gone=(r.admins||[]).filter(a=>a.role!=="super"&&String(a.email).toLowerCase()!==me);
+  if(!gone.length)return toast("There is no team to remove. Only Super admins are left.");
+  const w=prompt("This removes "+gone.length+" account(s):\n\n"+gone.map(a=>"• "+a.email+" ("+(ROLE_NAME[a.role]||a.role)+")").join("\n")+"\n\nThey will no longer be able to sign in. Super admins are kept.\n\nType NEW TEAM to continue:");
+  if(w!=="NEW TEAM")return toast("Cancelled");
+  let ok=0;const bad=[];
+  for(const a of gone){const x=await sso("/admin/team",{action:"remove",email:a.email});if(x.ok)ok++;else bad.push(a.email)}
+  toast(ok+" removed"+(bad.length?". Could not remove: "+bad.join(", "):". Now add the new team below."));
+  loadAdmins();
 };
 
 /* ---- scroll reveal ---- */
