@@ -179,6 +179,23 @@ nav{display:flex;align-items:center;justify-content:space-between;height:70px}
 .greet.fade{opacity:0}
 .greet .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.greet{transition:none}}
+.gtx{margin:0 0 16px;max-width:600px}.gtx[hidden]{display:none}
+.gtx-chips{display:flex;flex-wrap:wrap;gap:8px}
+.gtx-chip{font:inherit;font-size:.92rem;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 14px;cursor:pointer;transition:background .2s}
+.gtx-chip:hover,.gtx-chip.on{background:rgba(255,255,255,.3)}
+.gtx-chip:focus-visible,.gtx-btn:focus-visible,.bell:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gtx-reply{margin:10px 0 0;min-height:1.4em;color:#e0f2fe;font-weight:500}
+.gtx-card{display:flex;align-items:center;gap:14px;margin-top:12px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);color:#fff}
+.gtx-card[hidden]{display:none}
+.gtx-card p{margin:4px 0 0;font-size:.98rem;line-height:1.5;color:#fff}
+.gtx-title{font-weight:800;font-size:.95rem;color:#fde68a}
+.gtx-btn{flex:none;font:inherit;font-weight:700;color:var(--deep);background:#fff;border:0;border-radius:999px;padding:10px 16px;cursor:pointer}
+.bell{flex:none;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;font-size:28px;line-height:1;background:linear-gradient(135deg,#fde68a,var(--gold));box-shadow:0 6px 18px rgba(0,0,0,.25);animation:bellswing 2.6s ease-in-out infinite;transform-origin:50% 12%}
+.bell.playing{animation:bellpulse 1.8s ease-in-out infinite}
+@keyframes bellswing{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-12deg)}30%{transform:rotate(8deg)}40%{transform:rotate(-5deg)}}
+@keyframes bellpulse{0%,100%{box-shadow:0 0 0 0 rgba(253,230,138,.55)}50%{box-shadow:0 0 0 14px rgba(253,230,138,0)}}
+@media (prefers-reduced-motion:reduce){.bell,.bell.playing{animation:none}}
+@media (max-width:520px){.gtx-card{flex-wrap:wrap}}
 .hero h1{font-size:clamp(2rem,4.2vw,3.2rem);line-height:1.06;font-weight:900;letter-spacing:-.03em;margin:14px 0 10px}
 .hero h1 em{font-style:normal;background:linear-gradient(90deg,#bae6fd,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-copy p{font-size:1.02rem;color:#d6e9f7;max-width:540px}
@@ -706,6 +723,18 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
       <div class="hero-copy">
         <div class="hlogo" id="heroLogo"></div>
         <div class="greet" id="greet" hidden><span class="gh" id="greetHello" aria-hidden="true"></span><span class="ga" id="greetAsk" aria-hidden="true"></span><span class="sr" id="greetSr"></span></div>
+        <div class="gtx" id="greetExtra" hidden>
+          <div class="gtx-chips" id="gxChips"></div>
+          <p class="gtx-reply" id="gxReply" role="status" aria-live="polite"></p>
+          <div class="gtx-card" id="gxMotivate" hidden>
+            <div><span class="gtx-title" id="gxTitle">💪 Today's motivation</span><p id="gxText"></p></div>
+            <button type="button" class="gtx-btn" id="gxSpeak" aria-pressed="false">▶ Listen</button>
+          </div>
+          <div class="gtx-card" id="gxSleep" hidden>
+            <button type="button" class="bell" id="bellBtn" aria-pressed="false" aria-label="Play a soft lullaby"><span aria-hidden="true">🔔</span></button>
+            <div><span class="gtx-title">😴 Sleep well</span><p id="bellText">Tap the bell for a soft lullaby to help you sleep.</p></div>
+          </div>
+        </div>
         <span class="kicker" data-edit="hero_kicker" data-label="Front page: line above the title">Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU)</span>
         <h1><span data-edit="hero_welcome" data-label="Front page: title (first part)">Welcome to</span> <em data-edit="hero_name" data-label="Front page: title (highlighted name)">NAMSA-PU</em></h1>
         <p data-edit="hero_text" data-label="Front page: welcome paragraph">The NAMSA-PU Official Website: the digital platform of the Nursing and Midwifery Students’ Association, Pentecost University. Report issues, complete forms, submit suggestions, meet our leaders and explore all association services.</p>
@@ -887,7 +916,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
         </div>
         <p class="hint" style="margin-top:8px">Choose a fairly dark colour for the header and the buttons, because the writing on them is white.</p>
         <div class="row"><button class="btn" id="thSave" type="button">Save colours</button><button class="btn alt" id="thReset" type="button">Back to original colours</button></div>
-        <label style="display:flex;gap:10px;align-items:center;margin-top:16px"><input type="checkbox" id="thGreet" checked style="width:auto"> Show the time-of-day greeting on the front page (English, French and Twi)</label>
+        <label style="display:flex;gap:10px;align-items:center;margin-top:16px"><input type="checkbox" id="thGreet" checked style="width:auto"> Show the time-of-day greeting, quick replies, afternoon motivation and night lullaby bell on the front page</label>
       </div>
       <div class="panel" id="txtPanel">
         <div class="adm-top"><div><h2>Website text</h2><p style="color:var(--muted)">Every piece of writing on the front page is listed here. Tap <b>Clear</b>, paste your new words, then tap <b>Save website text</b>. Leave a box empty to go back to the original words.</p></div><div class="adm-acts"><button class="btn" id="txtSave" type="button">Save website text</button></div></div>
@@ -3397,25 +3426,143 @@ $("#thGreet").onchange=async()=>{
   if(error)return toast("Failed: "+error.message);
   settings.greet_on=$("#thGreet").checked?"1":"0";applyGreeting();toast("Saved");
 };
+/* ---- greeting: time-of-day words, quick replies, afternoon motivation, night lullaby bell ---- */
+function motivationList(){return [
+ "The courses are many, but so is your strength. Keep going. You will make it.",
+ "Every nurse and midwife you admire once sat where you are sitting, tired and unsure. Do not give up.",
+ "Small steps every day beat big plans you never start. Read one more page today.",
+ "You did not choose this profession because it is easy. You chose it because people need you. Stay with it.",
+ "A difficult course is not a sign that you cannot do it. It is a sign that you are growing.",
+ "Behind every patient is a family hoping for kindness. You are preparing to be that kindness.",
+ "Rest when you are tired, but never quit. The finish line is closer than it looks.",
+ "One day your hands will help bring a new life into the world. Study hard, because they deserve your best.",
+ "Do not compare your chapter one with someone else's chapter ten. Walk your own road.",
+ "Failure is not the opposite of success. It is a lesson on the way to it. Try again.",
+ "Compassion is a clinical skill. Practise it as much as you practise your procedures.",
+ "When the notes pile up and the exams feel heavy, take a deep breath, then take the next small step.",
+ "Ask for help. Great nurses and midwives learn from each other. You are not meant to carry it alone.",
+ "Every late night of study is an investment in a life you will one day help to save.",
+ "Be gentle with yourself today. A rested mind learns faster than a tired one.",
+ "Humanity is the heart of nursing. Greet every patient as a person first, and a condition second.",
+ "You are not behind. You are on your own timeline. Keep showing up.",
+ "One kind word can lower a patient's fear. One more hour of study can raise your confidence. Do both.",
+ "The world needs nurses and midwives who care deeply and think clearly. You are becoming both.",
+ "Some days you will doubt yourself. Remember why you started, and keep going.",
+ "Discipline is remembering what you want when you do not feel like doing the work.",
+ "Teamwork saves lives. Help a classmate today. Tomorrow you may need the same help.",
+ "Courage is not the absence of fear. It is caring for someone while you are still afraid. You have it in you.",
+ "Every procedure you practise and every note you revise brings you closer to a patient who will say thank you.",
+ "Do not wait to feel ready. Start, and readiness will follow.",
+ "Respect every patient, whatever their background or story. Dignity is part of the treatment.",
+ "Hard times are training grounds. The calm, steady nurse you will become is being shaped today.",
+ "Your future patients are already counting on you, though they do not know your name yet. Keep going.",
+ "Celebrate small wins: a clinical you passed, a concept you finally understood, a friend you helped.",
+ "You can do hard things. You have done them before, and you will do them again. You will make it."]}
+/* Monday to Friday: a new message every weekday, cycling through all 30. Weekend: a rest message. */
+function motivationOfToday(){
+  const d=new Date(),dow=d.getDay();
+  if(dow===0||dow===6)return {weekend:true,text:"It is the weekend. Rest, eat well, call someone you love and recharge. Resting is part of caring for others. On Monday you will return stronger."};
+  const days=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2024,0,1))/86400000);
+  const idx=Math.floor(days/7)*5+(days%7);
+  return {text:motivationList()[((idx%30)+30)%30]};
+}
+function greetReplies(){
+  const am=[["I'm fine 😊","Wonderful! Have a bright and productive day."],["Great, thank you 🌟","Love that energy! Go and make today count."],["A bit tired 😴","That is okay. Take a deep breath, drink some water and take one step at a time."]];
+  return {
+    dawn:am,morning:am,
+    afternoon:[["Going well 👍","Great! Keep that momentum going."],["Busy but fine 📚","Busy days build strong nurses and midwives. Take a short break, then keep going."],["A tough one 😔","Tough days pass. You are not alone, and you are doing better than you think."]],
+    evening:[["It was good 😊","Glad to hear it. Rest well this evening."],["Long and tiring 🥱","You did your best today. Eat, rest, and let tomorrow be a fresh start."],["Stressful 😟","Breathe. If it feels heavy, talk to a friend or your class representative. You do not carry it alone."]],
+    night:[["Good night 🌙","Good night. Sleep well and wake up refreshed."],["I cannot sleep 😔","Tap the bell for a soft lullaby, and put the phone down once you feel sleepy."]]};
+}
+function greetExtras(pk){
+  const ex=$("#greetExtra");if(!ex)return;
+  stopLullaby();stopSpeak();
+  const list=greetReplies()[pk]||[];window.__gxReplies=list;
+  const chips=$("#gxChips");chips.innerHTML="";
+  list.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.className="gtx-chip";b.textContent=r[0];b.dataset.i=i;chips.appendChild(b)});
+  $("#gxReply").textContent="";
+  const mot=$("#gxMotivate"),sl=$("#gxSleep");
+  if(pk==="afternoon"){const m=motivationOfToday();$("#gxText").textContent=m.text;$("#gxTitle").textContent=m.weekend?"🌿 Weekend rest":"💪 Today's motivation";$("#gxSpeak").hidden=!("speechSynthesis" in window);mot.hidden=false}else mot.hidden=true;
+  sl.hidden=pk!=="night";
+  ex.hidden=false;
+}
+function stopSpeak(){try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch{}const b=$("#gxSpeak");if(b){b.textContent="▶ Listen";b.setAttribute("aria-pressed","false")}}
+function stopLullaby(){
+  const Lu=window.__lull;
+  if(Lu){window.__lull=null;clearInterval(Lu.id);clearTimeout(Lu.killer);try{const t=Lu.ctx.currentTime;Lu.master.gain.cancelScheduledValues(t);Lu.master.gain.setValueAtTime(Math.max(Lu.master.gain.value,.0001),t);Lu.master.gain.linearRampToValueAtTime(.0001,t+1.2);setTimeout(()=>{try{Lu.ctx.close()}catch{}},1500)}catch{}}
+  const b=$("#bellBtn");if(b){b.classList.remove("playing");b.setAttribute("aria-pressed","false");b.setAttribute("aria-label","Play a soft lullaby");$("#bellText").textContent="Tap the bell for a soft lullaby to help you sleep."}
+}
+/* an original, slow music-box lullaby made with the browser's own sound engine (no sound files needed) */
+function startLullaby(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  stopSpeak();
+  let ctx;try{ctx=new AC()}catch{return false}
+  try{if(ctx.state==="suspended")ctx.resume()}catch{}
+  const master=ctx.createGain();master.gain.value=.0001;master.connect(ctx.destination);
+  const dly=ctx.createDelay(1),fb=ctx.createGain(),wet=ctx.createGain();dly.delayTime.value=.45;fb.gain.value=.33;wet.gain.value=.32;
+  master.connect(dly);dly.connect(fb);fb.connect(dly);dly.connect(wet);wet.connect(ctx.destination);
+  master.gain.exponentialRampToValueAtTime(.42,ctx.currentTime+3);
+  const F={G2:98,A2:110,C3:130.81,C4:261.63,D4:293.66,E4:329.63,G4:392,A4:440,C5:523.25,D5:587.33,E5:659.25};
+  const M=[["E4",1],["G4",1],["A4",1],["G4",2],["E4",1],["D4",1],["E4",1],["G4",1],["E4",3],
+           ["A4",1],["C5",1],["A4",1],["G4",2],["E4",1],["D4",1],["C4",1],["D4",1],["C4",3],
+           ["E4",1],["E4",1],["G4",1],["A4",2],["G4",1],["E5",1],["D5",1],["C5",1],["A4",3],
+           ["G4",1],["A4",1],["G4",1],["E4",2],["D4",1],["C4",1],["D4",1],["E4",1],["C4",3]];
+  const BASS=["C3","C3","G2","C3","A2","C3","G2","C3","C3","A2","C3","A2","G2","C3","G2","C3"],beat=.95;
+  function tone(f,t,dur,vol){
+    const o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),g2=ctx.createGain();
+    o.type="sine";o2.type="sine";o.frequency.value=f;o2.frequency.value=f*3;g2.gain.value=.1;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+    o.connect(g);o2.connect(g2);g2.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05);
+  }
+  let next=ctx.currentTime+.4;
+  function cycle(){
+    let t=next;
+    M.forEach(([n,b])=>{tone(F[n],t,Math.max(1.4,b*beat*1.6),.22);t+=b*beat});
+    BASS.forEach((n,i)=>tone(F[n],next+i*3*beat,3*beat*1.3,.15));
+    next=t+2*beat;
+  }
+  cycle();
+  const id=setInterval(()=>{if(next-ctx.currentTime<10)cycle()},2000);
+  const killer=setTimeout(stopLullaby,20*60*1000);   /* sleeps by itself after 20 minutes */
+  window.__lull={ctx,master,id,killer};
+  const b=$("#bellBtn");b.classList.add("playing");b.setAttribute("aria-pressed","true");b.setAttribute("aria-label","Stop the lullaby");
+  $("#bellText").textContent="Playing a soft lullaby. It stops by itself after 20 minutes. Tap the bell to stop.";
+  return true;
+}
+$("#gxChips").addEventListener("click",e=>{
+  const b=e.target.closest(".gtx-chip");if(!b)return;
+  const r=(window.__gxReplies||[])[+b.dataset.i];if(r)$("#gxReply").textContent=r[1];
+  document.querySelectorAll(".gtx-chip").forEach(x=>x.classList.toggle("on",x===b));
+});
+$("#bellBtn").onclick=()=>{if(window.__lull)stopLullaby();else if(!startLullaby())$("#bellText").textContent="Sorry, this device cannot play sound here."};
+$("#gxSpeak").onclick=()=>{
+  if(!("speechSynthesis" in window))return;
+  if(speechSynthesis.speaking){stopSpeak();return}
+  stopLullaby();
+  const u=new SpeechSynthesisUtterance($("#gxText").textContent);u.rate=.92;u.lang="en-GB";
+  u.onend=u.onerror=()=>stopSpeak();
+  speechSynthesis.speak(u);$("#gxSpeak").textContent="⏹ Stop";$("#gxSpeak").setAttribute("aria-pressed","true");
+};
 function applyGreeting(){
   const box=$("#greet");if(!box)return;
   clearInterval(window.__greetT);
-  if(settings.greet_on==="0"){box.hidden=true;return}
+  if(settings.greet_on==="0"){box.hidden=true;const ex=$("#greetExtra");if(ex)ex.hidden=true;stopLullaby();stopSpeak();window.__gPeriod="";return}
   box.hidden=false;
   const P={
-    dawn:{e:"🌅",en:"Good morning, early riser",fr:"Bonjour, lève-tôt",tw:"Maakye"},
-    morning:{e:"☀️",en:"Good morning",fr:"Bonjour",tw:"Maakye"},
-    afternoon:{e:"🌤️",en:"Good afternoon",fr:"Bon après-midi",tw:"Maaha"},
-    evening:{e:"🌆",en:"Good evening",fr:"Bonsoir",tw:"Maadwo"},
-    night:{e:"🌙",en:"Good night",fr:"Bonne nuit",tw:"Maadwo"}};
-  const Q={en:"How are you doing?",fr:"Comment allez-vous ?",tw:"Wo ho te sɛn?"},langs=["en","fr","tw"],attr={en:"en",fr:"fr",tw:"ak"};
+    dawn:{e:"🌅",en:["Good morning, early riser","How are you doing?"],fr:["Bonjour, lève-tôt","Comment allez-vous ?"],tw:["Maakye","Wo ho te sɛn?"]},
+    morning:{e:"☀️",en:["Good morning","How are you doing?"],fr:["Bonjour","Comment allez-vous ?"],tw:["Maakye","Wo ho te sɛn?"]},
+    afternoon:{e:"🌤️",en:["Good afternoon","How is your day going?"],fr:["Bon après-midi","Comment se passe votre journée ?"],tw:["Maaha","Wo ho te sɛn?"]},
+    evening:{e:"🌆",en:["Good evening","How was your day?"],fr:["Bonsoir","Comment s'est passée votre journée ?"],tw:["Maadwo","Wo ho te sɛn?"]},
+    night:{e:"🌙",en:["Good night","Sleep well."],fr:["Bonne nuit","Dormez bien."],tw:["Maadwo","Da yie."]}};
+  const langs=["en","fr","tw"],attr={en:"en",fr:"fr",tw:"ak"};
   let i=0;
   const period=()=>{const h=new Date().getHours();return h>=4&&h<6?"dawn":h>=6&&h<12?"morning":h>=12&&h<17?"afternoon":h>=17&&h<21?"evening":"night"};
   const paint=()=>{
-    const k=langs[i%3],p=P[period()],nm=(stu&&stu.name)?String(stu.name).trim().split(/\s+/)[0]:"";
-    $("#greetHello").textContent=p[k]+(nm?", "+nm:"")+" "+p.e;$("#greetHello").lang=attr[k];
-    $("#greetAsk").textContent=Q[k];$("#greetAsk").lang=attr[k];
-    $("#greetSr").textContent=p.en+(nm?", "+nm:"")+". "+Q.en;
+    const pk=period(),k=langs[i%3],p=P[pk],nm=(stu&&stu.name)?String(stu.name).trim().split(/\s+/)[0]:"";
+    if(window.__gPeriod!==pk){window.__gPeriod=pk;greetExtras(pk)}
+    $("#greetHello").textContent=p[k][0]+(nm?", "+nm:"")+" "+p.e;$("#greetHello").lang=attr[k];
+    $("#greetAsk").textContent=p[k][1];$("#greetAsk").lang=attr[k];
+    $("#greetSr").textContent=p.en[0]+(nm?", "+nm:"")+". "+p.en[1];
   };
   paint();
   const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
