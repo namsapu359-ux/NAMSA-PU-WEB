@@ -179,6 +179,29 @@ nav{display:flex;align-items:center;justify-content:space-between;height:70px}
 .greet.fade{opacity:0}
 .greet .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.greet{transition:none}}
+#adminGate{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:24px;background:var(--hero);color:#fff;overflow:auto;text-align:center}
+#adminGate[hidden]{display:none}
+.gate-card{max-width:560px;width:100%}
+.gate-logo img{width:112px;height:112px;border-radius:50%;background:#fff;padding:4px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.gate-hello{margin:18px 0 6px;font-size:1.2rem;font-weight:700;color:#fde68a}
+.gate-card h1{margin:0 0 12px;font-size:clamp(1.9rem,5.5vw,2.8rem);line-height:1.12;color:#fff}
+.gate-card p{margin:0 auto 14px;color:#d6e9f7;font-size:1.04rem;line-height:1.6;max-width:480px}
+.gate-act{margin:22px 0 14px}.gate-act .btn{min-width:260px}
+.gate-card .gate-note{font-size:.9rem;color:#bae6fd}
+.gate-link{font:inherit;font-size:.95rem;color:#e0f2fe;background:none;border:0;text-decoration:underline;cursor:pointer;padding:8px}
+.gate-link:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.adm-hello{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(5,46,47,.1);overflow:hidden;margin-bottom:18px}
+.ah-top{display:flex;align-items:center;gap:14px;padding:18px 20px;background:var(--hero);color:#fff}
+.ah-emoji{font-size:36px;line-height:1}.ah-hd{flex:1;min-width:0}
+.ah-hd h2{margin:0;font-size:1.3rem;color:#fff}.ah-hd p{margin:4px 0 0;color:#d6e9f7;font-size:.95rem}
+.ah-toggle{flex:none}
+.ah-body{padding:16px 20px 20px}.ah-body h3{margin:0 0 12px;font-size:1.05rem}
+.ah-tips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.ah-tips li{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--mint);border-left:4px solid var(--emerald);font-size:.93rem;line-height:1.45}
+.ah-tips li span{font-size:1.25rem;line-height:1.2}
+.ah-report{margin-top:14px;padding:12px 14px;border-radius:14px;background:#fff7e0;border-left:4px solid var(--gold);font-size:.93rem;line-height:1.5}
+.adm-hello.min .ah-body{display:none}
+@media (max-width:560px){.ah-top{flex-wrap:wrap}.ah-toggle{width:100%}}
 .gtx{margin:0 0 16px;max-width:600px}.gtx[hidden]{display:none}
 .gtx-chips{display:flex;flex-wrap:wrap;gap:8px}
 .gtx-chip{font:inherit;font-size:.92rem;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 14px;cursor:pointer;transition:background .2s}
@@ -689,6 +712,18 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
 </style>
 </head>
 <body>
+<div id="adminGate" role="dialog" aria-modal="true" aria-label="NAMSA-PU admin welcome" data-nosnippet hidden>
+  <div class="gate-card">
+    <div class="gate-logo" id="gateLogo"></div>
+    <div class="gate-hello" id="gateHello"></div>
+    <h1>Welcome to the admin page</h1>
+    <p>Welcome to NAMSA-PU, the official website and digital platform of the Nursing and Midwifery Students' Association, Pentecost University.</p>
+    <div class="gate-act"><button type="button" class="btn light" id="gateLogin">🔐 Log in as admin</button></div>
+    <p class="gate-note">🔒 Authorized administrators only. Signing in needs your password and a Google Authenticator code.</p>
+    <button type="button" class="gate-link" id="gateSite">Go to the public website</button>
+  </div>
+</div>
+<script>try{if(sessionStorage.getItem("namsa_admin_door")==="1"){document.getElementById("adminGate").hidden=false;document.body.style.overflow="hidden"}}catch(e){}</script>
 <div class="pagelogo" id="pageLogo" aria-hidden="true"></div>
 <noscript><div style="padding:18px 20px;font-family:system-ui,sans-serif;background:#fff;color:#0a1f2c;line-height:1.5"><h1 style="font-size:1.4rem;margin:0 0 8px">NAMSA-PU Official Website</h1><p style="margin:0">The official website of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU). Students can report issues, complete forms, submit suggestions, meet association leaders, access communication channels and explore all association services. Please turn on JavaScript to use the interactive features of this site.</p></div></noscript>
 
@@ -876,6 +911,18 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
   </div>
 
   <div class="wrap adm-main">
+    <div class="adm-hello" id="admHello" role="region" aria-label="Welcome and security tips">
+      <div class="ah-top">
+        <span class="ah-emoji" id="ahEmoji" aria-hidden="true">👋</span>
+        <div class="ah-hd"><h2 id="ahTitle">Welcome</h2><p id="ahSub"></p></div>
+        <button type="button" class="btn alt ah-toggle" id="ahToggle" aria-expanded="true">Hide tips</button>
+      </div>
+      <div class="ah-body">
+        <h3>🛡️ Security tips for your role</h3>
+        <ul class="ah-tips" id="ahTips"></ul>
+        <div class="ah-report"><b>🚨 See something wrong?</b> Report it at once to the Super admin and the other executives. Examples: a payment you do not recognise, someone asking for your password or code, a lost phone, or a page that looks different.</div>
+      </div>
+    </div>
     <div class="atab on" id="tab-committees">
       <div class="panel">
         <div class="adm-top">
@@ -1969,13 +2016,8 @@ function adminEntry(e){
   if(session){openAdmin();}
   else{$("#loginErr").textContent="";open("#loginO");setTimeout(()=>$("#em").focus(),50);}
 }
-/* The admin sign-in is no longer shown on the public page. Admins open it from their own address (the namsa-admin folder),
-   which sets a one-time flag and sends them here. There is no other way in from the public page. */
-(function(){
-  let go=false;
-  try{if(sessionStorage.getItem("namsa_admin_door")==="1"){sessionStorage.removeItem("namsa_admin_door");go=true}}catch{}
-  if(go)setTimeout(()=>adminEntry(),700);
-})();
+/* The admin sign-in is not shown on the public page. Admins open their own address (the namsa-admin folder), which sets a flag
+   and sends them here; the welcome screen (adminGate) then covers the public page until they log in or choose the public site. */
 
 /* ---- sessions: admin and student ----
    Admin:   only emails in the admin list (checked in the database). 5 wrong passwords lock the box for 5 minutes.
@@ -1989,7 +2031,7 @@ let idleT;const IDLE_ADMIN_MS=15*60*1000,IDLE_STUDENT_MS=60*60*1000;
 function bumpIdle(){clearTimeout(idleT);if(session||stu){const adm=!!session;idleT=setTimeout(()=>doSignOut(adm?"Signed out after 15 minutes of inactivity":"Signed out after 1 hour of inactivity"),adm?IDLE_ADMIN_MS:IDLE_STUDENT_MS)}}
 ["click","keydown","touchstart"].forEach(ev=>addEventListener(ev,bumpIdle,{passive:true}));
 
-function paintAuth(){
+function paintAuth(){paintGate();
   const any=!!(session||stu);
   $("#navOut").hidden=!any;
   $("#navStu").hidden=!!session;
@@ -2022,7 +2064,7 @@ async function endViewer(){
 }
 async function doSignOut(msg){
   await endViewer();
-  closeAdmin();session=null;stu=null;stuToken="";pendingC=null;paintAuth();
+  closeAdmin();session=null;stu=null;stuToken="";pendingC=null;paintAuth();if(window.__gateWanted)showGate();
   try{sessionStorage.removeItem("namsa_stu")}catch{}
   if(sb&&sb.auth){try{await sb.auth.signOut()}catch{}}
   toast(msg||"Signed out");
@@ -3213,6 +3255,7 @@ function showTab(t){
 }
 $("#admTabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)};
 function openAdmin(){
+  hideGate(false);
   $("#admin").classList.add("show");document.body.style.overflow="hidden";
   applyRole();showTab(curTab);renderAdmin();
 }
@@ -3220,7 +3263,7 @@ function closeAdmin(){
   $("#admin").classList.remove("show");
   if(!$("#viewer").classList.contains("show"))document.body.style.overflow="";
 }
-$("#admView").onclick=closeAdmin;
+$("#admView").onclick=()=>{closeAdmin();hideGate(true)};
 
 /* ---- save a committee link straight from the list ---- */
 async function saveLink(id,raw){
@@ -3253,7 +3296,7 @@ function applyRole(){
   if(myRole==="editor")myRole="media";   /* older name for the media head */
   document.querySelectorAll("#admTabs button").forEach(b=>{b.hidden=!(TAB_ROLES[b.dataset.tab]||["super"]).includes(myRole)});
   if(!(TAB_ROLES[curTab]||["super"]).includes(myRole)){const f=[...document.querySelectorAll("#admTabs button")].find(b=>!b.hidden);if(f)showTab(f.dataset.tab)}
-  $("#who").textContent=(session&&session.user.email||"")+" · "+(ROLE_NAME[myRole]||myRole);
+  $("#who").textContent=(session&&session.user.email||"")+" · "+(ROLE_NAME[myRole]||myRole);paintHello();
   if(myRole!=="super"){NP={payments:[],orders:[]};npBadge()}
   startWatch();
 }
@@ -3568,6 +3611,56 @@ function applyGreeting(){
   const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.__greetT=setInterval(()=>{i++;if(calm){paint();return}box.classList.add("fade");setTimeout(()=>{paint();box.classList.remove("fade")},450)},4200);
 }
+
+/* ---- admin welcome screen (shown instead of the public page) and the welcome card with security tips ---- */
+function adminHello(){const h=new Date().getHours();return h>=4&&h<6?["Good morning, early riser","🌅"]:h>=6&&h<12?["Good morning","☀️"]:h>=12&&h<17?["Good afternoon","🌤️"]:h>=17&&h<21?["Good evening","🌆"]:["Hello, night owl","🌙"]}
+function showGate(){
+  const g=$("#adminGate");if(!g)return;
+  if(!window.__origTitle)window.__origTitle=document.title;
+  g.hidden=false;document.body.style.overflow="hidden";document.title="NAMSA-PU Admin";paintGate();
+  setTimeout(()=>{const b=$("#gateLogin");if(b&&!$("#loginO").classList.contains("show"))b.focus({preventScroll:true})},60);
+}
+function hideGate(leave){
+  const g=$("#adminGate");if(!g)return;
+  if(leave){window.__gateWanted=false;try{sessionStorage.removeItem("namsa_admin_door")}catch{}}
+  g.hidden=true;if(window.__origTitle)document.title=window.__origTitle;
+  if(!$("#admin").classList.contains("show")&&!$("#viewer").classList.contains("show"))document.body.style.overflow="";
+}
+function paintGate(){
+  const g=$("#adminGate");if(!g)return;
+  const [t,e]=adminHello();$("#gateHello").textContent=t+" "+e;
+  $("#gateLogin").textContent=session?"Continue to the admin panel →":"🔐 Log in as admin";
+}
+$("#gateLogin").onclick=()=>adminEntry();
+$("#gateSite").onclick=()=>hideGate(true);
+(function(){
+  let go=false;
+  try{go=sessionStorage.getItem("namsa_admin_door")==="1"}catch{}
+  window.__gateWanted=go;
+  if(go)showGate();
+  const gl=$("#gateLogo");if(gl)gl.innerHTML='<img src="'+DEFAULT_LOGO+'" alt="NAMSA-PU logo">';
+})();
+function adminTips(role){
+  const all=[["🔑","Never share your password or your Google Authenticator code, not even with a friend or another officer."],["🚪","Always sign out when you finish, and never sign in on a public or shared computer."]];
+  const by={
+    super:{intro:"You can open every section of the admin space. With that power comes extra care.",tips:[["👥","Review the team list every week and remove anyone who has left their post."],["🆔","Create accounts only for officers of the association, and give each person one role only."],["🔄","Change your password at every handover and keep your authenticator phone safe."]]},
+    finance:{intro:"You look after dues, payments and the lists that depend on them.",tips:[["💳","Match any payment you are unsure about with its Paystack reference before changing a list."],["💾","Download and save the lists at the end of every semester, and keep them in a safe place."],["🙈","Never post student lists or ID numbers in group chats or on social media."]]},
+    store:{intro:"You look after the NAMSA store and its orders.",tips:[["🧾","Check the buyer's name and payment reference before you hand over an item."],["🏷️","After changing a price, test it with one small real order."],["📦","Mark an order fulfilled only when the item has really been handed over."]]},
+    security:{intro:"You look after the connections between the portal and the committee websites.",tips:[["🔗","Connect only committee websites that the executive has approved and you have tested."],["🤐","Never paste connection details into a chat group. If one is exposed, reconnect that platform."],["🧪","Test each connection every month and switch off any platform that behaves strangely."]]},
+    adverts:{intro:"You look after announcements, contacts and adverts, the words and links everybody sees.",tips:[["🔍","Open every advert link yourself before publishing it, and avoid unknown or suspicious websites."],["📞","Publish a person's phone number only with their permission."],["✅","Read each announcement twice for spelling, dates and facts before you post it."]]},
+    media:{intro:"You look after the pictures, videos, archives and the look of the website.",tips:[["📷","Publish photos and videos only with the consent of the people shown."],["🏥","Never post patient information or pictures taken in a clinical area."],["📁","Check every document before archiving it, because Archives keep the history of NAMSA-PU."]]}
+  };
+  const r=by[role]||by.media;return {intro:r.intro,tips:[...r.tips,...all]};
+}
+function paintHello(){
+  const el=$("#admHello");if(!el)return;
+  const [g,e]=adminHello(),role=String(ROLE_NAME[myRole]||myRole).replace(/\s*\(.*\)/,""),t=adminTips(myRole);
+  $("#ahEmoji").textContent=e;$("#ahTitle").textContent=g+", "+role;$("#ahSub").textContent=t.intro+" Welcome to the NAMSA-PU admin space.";
+  $("#ahTips").innerHTML=t.tips.map(x=>'<li><span aria-hidden="true">'+x[0]+'</span><div>'+esc(x[1])+'</div></li>').join("");
+  let min=false;try{min=sessionStorage.getItem("namsa_hello_min")==="1"}catch{}
+  el.classList.toggle("min",min);$("#ahToggle").textContent=min?"Show tips":"Hide tips";$("#ahToggle").setAttribute("aria-expanded",String(!min));
+}
+$("#ahToggle").onclick=()=>{const el=$("#admHello"),min=!el.classList.contains("min");el.classList.toggle("min",min);try{sessionStorage.setItem("namsa_hello_min",min?"1":"0")}catch{}$("#ahToggle").textContent=min?"Show tips":"Hide tips";$("#ahToggle").setAttribute("aria-expanded",String(!min))};
 
 /* ---- scroll reveal ---- */
 (function(){
