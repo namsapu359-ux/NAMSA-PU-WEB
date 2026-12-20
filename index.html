@@ -44,6 +44,8 @@
 <meta name="twitter:image" content="https://namsapu.com/og-image.png">
 
 <!-- structured data for Google (Schema.org JSON-LD) -->
+<!--LDLEADERS:START-->
+<!--LDLEADERS:END-->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -476,6 +478,38 @@ textarea{resize:vertical;min-height:84px}
 .ltab:hover{border-color:var(--emerald)}
 .ltab.on{background:var(--grad);color:#fff;border-color:transparent}.ltab.on span{background:rgba(255,255,255,.25);color:#fff}
 .person,.patron-card[data-pid]{cursor:pointer}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:18px}
+.achips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.achip{font:inherit;font-weight:700;font-size:.92rem;color:var(--deep);background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.achip.on{color:#fff;background:var(--grad);border-color:transparent}
+.acard{font:inherit;text-align:left;color:inherit;cursor:pointer;padding:0;display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 24px rgba(5,46,47,.08);transition:transform .2s,box-shadow .2s}
+.acard:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(5,46,47,.14)}
+.acard:focus-visible,.achip:focus-visible,.athumb:focus-visible,.anav:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.aph{position:relative;display:block;aspect-ratio:4/3;background:var(--mint)}
+.aph img{width:100%;height:100%;object-fit:cover;display:block}
+.anoimg{display:grid;place-items:center;height:100%;font-size:3rem}
+.ab{position:absolute;left:12px;top:12px;background:rgba(12,58,102,.88);color:#fff;font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:999px}
+.abody{display:flex;flex-direction:column;gap:4px;padding:14px 16px 16px}
+.abody b{font-size:1.05rem;color:var(--ink)}.abody small{color:var(--muted)}
+.ad{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);font-size:.93rem;line-height:1.5}
+.an{font-size:.85rem;font-weight:700;color:var(--emerald)}
+.aview{width:min(760px,100%)}
+.agal{position:relative;display:flex;align-items:center;justify-content:center;background:#0b1a26;border-radius:16px;overflow:hidden}
+.agal[hidden],.athumbs[hidden]{display:none}
+.agal img{display:block;max-width:100%;max-height:56vh;object-fit:contain}
+.anav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.88);color:#0c3a66;font-size:1.7rem;line-height:1;cursor:pointer}
+#avPrev{left:10px}#avNext{right:10px}.anav[hidden]{display:none}
+.athumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px}
+.athumb{flex:none;width:64px;height:64px;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;cursor:pointer;background:none}
+.athumb.on{border-color:var(--emerald)}.athumb img{width:100%;height:100%;object-fit:cover;display:block}
+.aview h3{margin:10px 0 2px;font-size:1.4rem}.avmeta{margin:0 0 10px;color:var(--muted);font-weight:600}
+.avdesc{margin:0 0 14px;line-height:1.65;white-space:pre-line}
+#asPanel input[type=date]{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;font:inherit;color:var(--ink);background:#fff;min-height:46px}
+#asPanel .row>div{flex:1;min-width:170px}
+.asth>div{display:flex;gap:4px;justify-content:center;align-items:center;flex-wrap:wrap}
+.asthumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.asth{width:104px;text-align:center}.asth img{width:104px;height:78px;object-fit:cover;border-radius:12px;display:block}
+.asth .btn{padding:4px 8px;font-size:.8rem;margin-top:4px}
 .pview{width:min(560px,100%);text-align:center}
 #pvImg img{max-width:100%;max-height:62vh;border-radius:18px;object-fit:contain;background:#f3f9fa;box-shadow:var(--shadow)}
 .pvini{width:170px;height:170px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--mint);color:var(--teal);font-size:3.4rem;font-weight:800}
@@ -738,7 +772,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
       <a href="#" id="navStore">Store</a>
       <a href="#leadership">Leadership</a>
       <a href="#committees">Committees</a>
-         <a href="#archives">NAMSA Archives</a>
+         <a href="#archives">NAMSA Archives</a><a href="#assoc" id="navAssoc" style="display:none">Activities</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
       <button id="navStu">Student sign in</button>
@@ -825,7 +859,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <div class="adbg" data-slot="leaders" hidden></div>
     <div class="wrap">
       <div class="sec-h"><span class="eyebrow" data-edit="lead_eyebrow" data-label="Leadership section: small label">The people</span><h2 data-edit="lead_title" data-label="Leadership section: heading">Current executives</h2><p data-edit="lead_text" data-label="Leadership section: sentence">The people who serve and have served NAMSA-PU.</p></div>
-      <p id="leadFacts" class="lead-facts"></p>
+      <p id="leadFacts" class="lead-facts"><!--LEADFACTS:START--><!--LEADFACTS:END--></p>
       <div id="leadShow"></div>
       <div id="leaders"></div>
     </div>
@@ -865,6 +899,16 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <div id="arcBoxes"></div>
   </div>
 </section>
+
+<section id="assoc" hidden>
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow" data-edit="assoc_eyebrow" data-label="Activities record: small label">Our work in action</span><h2 data-edit="assoc_title" data-label="Activities record: heading">NAMSA Activities</h2>
+      <p data-edit="assoc_text" data-label="Activities record: sentence">The official record of what NAMSA-PU has done: outreaches, programmes, workshops and meetings. Tap an activity to see its pictures and details.</p></div>
+    <div class="achips" id="assocChips"></div>
+    <div class="agrid" id="assocGrid"></div>
+    <div style="text-align:center;margin-top:18px"><button type="button" class="btn alt" id="assocMore" hidden>Show more activities</button></div>
+  </div>
+</section>
 </main>
 
 <section id="contactSec" hidden>
@@ -878,7 +922,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
   <div class="wrap fgrid">
     <div><div id="fLogo"></div><h4 data-edit="foot_title" data-label="Footer: heading">NAMSA-PU Official Website</h4><p data-edit="foot_text" data-label="Footer: description">The official website of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU).</p></div>
     <div><h4>Explore</h4><a href="#home">Home</a><a href="#leadership">Leadership</a><a href="#committees">Committees</a>
-         <a href="#archives">NAMSA Archives</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+         <a href="#archives">NAMSA Archives</a><a href="#assoc" id="footAssoc" style="display:none">Activities</a><a href="#about">About</a><a href="#contact">Contact</a><a href="/leadership.html">Leadership directory</a></div>
     <div id="contact"><h4>Contact us</h4><a href="mailto:namsapu359@gmail.com">✉ namsapu359@gmail.com</a><a href="tel:+233209684674">📞 0209684674</a><address style="font-style:normal;margin-top:8px;opacity:.92" data-edit="foot_address" data-label="Footer: address">📍 Pentecost University, PO Box 001, Accra, Ghana</address></div>
     
   </div>
@@ -1078,6 +1122,22 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
            <div class="err" id="arErr"></div>
          </div>
          <div class="panel"><div id="arAdmList"></div></div>
+
+         <div class="panel" id="asPanel">
+           <div class="adm-top"><div><h2>NAMSA activities (official record)</h2><p style="color:var(--muted)">Record each activity the association carries out. Add the date, a short official description and up to 12 pictures (each is shrunk to under 50 KB automatically). It appears under the Archives on the website.</p></div></div>
+           <input type="hidden" id="asId">
+           <label for="asTitle">Activity title</label><input type="text" id="asTitle" maxlength="140" placeholder="e.g. Free blood pressure screening">
+           <div class="row"><div><label for="asDate">Date of the activity</label><input type="date" id="asDate"></div>
+             <div><label for="asCat">Type</label><select id="asCat"><option value="outreach">Outreach</option><option value="programme">Programme</option><option value="workshop">Workshop</option><option value="meeting">Meeting</option><option value="social">Sports and social</option><option value="other">Other</option></select></div></div>
+           <label for="asVenue">Venue (optional)</label><input type="text" id="asVenue" maxlength="140" placeholder="e.g. Pentecost University, Gbawe campus">
+           <label for="asDesc">What happened (official description)</label><textarea id="asDesc" rows="5" maxlength="1500" placeholder="Write what the activity was, who took part, and what was achieved."></textarea>
+           <div class="row" style="margin-top:12px"><label class="btn">📷 Add pictures<input type="file" id="asFiles" accept="image/*" multiple hidden></label><span class="hint" id="asCount" style="align-self:center"></span></div>
+           <div class="asthumbs" id="asThumbs"></div>
+           <label class="chk"><input type="checkbox" id="asPub" checked> Publish on the website</label>
+           <div class="row"><button class="btn" id="asSave" type="button">Save activity</button><button class="btn alt" id="asCancel" type="button" hidden>Cancel edit</button></div>
+           <div class="err" id="asErr"></div>
+         </div>
+         <div class="panel"><div id="asAdmList"></div></div>
        </div>
 
        <div class="atab" id="tab-news">
@@ -1454,6 +1514,18 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
   </div>
 </div>
 
+<!-- Activity viewer -->
+<div class="overlay" id="viewA">
+  <div class="modal aview" role="dialog" aria-modal="true" aria-label="Activity details">
+    <div class="agal" id="avGal"><button type="button" class="anav" id="avPrev" aria-label="Previous picture">&#8249;</button><img id="avImg" alt=""><button type="button" class="anav" id="avNext" aria-label="Next picture">&#8250;</button></div>
+    <div class="athumbs" id="avThumbs"></div>
+    <h3 id="avTitle"></h3>
+    <p class="avmeta" id="avMeta"></p>
+    <p class="avdesc" id="avDesc"></p>
+    <div class="row"><button class="btn" data-close>Close</button></div>
+  </div>
+</div>
+
 <!-- In-page committee viewer -->
 <div id="viewer" role="dialog" aria-label="Committee platform">
   <div class="vbar"><button id="vBack">← Back to committees</button><b id="vTitle"></b></div>
@@ -1512,12 +1584,14 @@ const CONFIG = {
   ACTIVITIES: "namsa_portal_activities",
   NEWS: "namsa_portal_announcements",
   ARCHIVE_DOCS: "namsa_portal_archive_docs",
+  ASSOC: "namsa_portal_assoc_activities",
   ARCHIVE_BUCKET: "namsa-archive",
   PAYSTACK_PUBLIC_KEY: "pk_live_4aa7e7cbf8c115c107ef72f3302a25f18ff16608"   // public key: safe to be in the page. The SECRET key is never here.
 };
 CONFIG.SSO_URL=CONFIG.SUPABASE_URL+"/functions/v1/namsa-sso";   // the central sign-on service (Edge Function)
 /* ======================================================================================== */
 
+let assocActs=[],assocCat="all",assocShown=9;
 const POSITIONS=["President","Vice President","Secretary","Women's Commissioner","Financial Controller","PRO","Organizer","Chief Justice","Head of Appointees","Appointee"];
 const DUES_DEFAULT=new Set(["NAMSA Welfare Committee","Examination Issues Platform","Financial Committee"]);
 const DEFAULTS = [
@@ -1578,11 +1652,13 @@ async function load(){
     contacts=c1.error?[]:c1.data;
     const ar1=await sb.from(CONFIG.ARCHIVE_DOCS).select("*").order("created_at",{ascending:false});
     archDocs=ar1.error?[]:ar1.data;
+    const as1=await sb.from(CONFIG.ASSOC).select("*").order("activity_date",{ascending:false}).order("created_at",{ascending:false});
+    assocActs=as1.error?[]:as1.data;
     await fetchProducts();
     const ad1=await sb.from(CONFIG.ADVERTS).select("*").eq("active",true).order("created_at",{ascending:false});
     adverts=ad1.error?[]:ad1.data;
   }
-  applyTexts();applyTheme();applyGreeting();renderTextEditor();renderThemeEditor();render();renderPeople();renderAdmin();renderBrand();renderSlides();renderCampus();renderContacts();renderAdverts();renderArchives();updateCount();if($("#storeO").classList.contains("show"))renderStoreView();
+  applyTexts();applyTheme();applyGreeting();renderTextEditor();renderThemeEditor();render();renderPeople();renderAdmin();renderBrand();renderSlides();renderCampus();renderContacts();renderAdverts();renderArchives();renderAssoc();renderAssocAdmin();updateCount();if($("#storeO").classList.contains("show"))renderStoreView();
   loadLinks();
 }
 
@@ -1775,11 +1851,11 @@ const pickThree=ex=>{
 const yearsOf=()=>[...new Set(people.filter(p=>p.role!=="patron"&&p.year_label&&!p.archived).map(p=>p.year_label))].sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}));
 
 /* Leaders for Google and AI: a clear sentence on the page + Person data (name, position, photo) taken from the real leader records */
-function publishLeadersData(cur,exs,aps){
+function publishLeadersData(cur,exs,aps,past){
   try{
     const BASE="https://namsapu.com/",abs=u=>{try{return new URL(u,location.href).href}catch{return ""}};
     const patrons=SHOW_FULL_LEADERSHIP?people.filter(p=>p.role==="patron"&&!p.archived):[];
-    const all=[...patrons,...exs,...aps];
+    const all=[...patrons,...exs,...aps,...(past||[])];
     const fe=$("#leadFacts");
     if(fe){
       const three=pickThree(exs);
@@ -1788,8 +1864,9 @@ function publishLeadersData(cur,exs,aps){
     const nodes=all.map(p=>{
       const pos=p.position||(p.role==="patron"?"Patron":""),u=safeUrl(p.photo_url),url=u?abs(u):"";
       const n={"@type":"Person","@id":BASE+"#leader-"+p.id,"name":p.name,"jobTitle":pos,
-        "worksFor":{"@id":BASE+"#organization"},"memberOf":{"@id":BASE+"#organization"},
-        "description":p.name+" serves as "+(pos||"a leader")+" of the "+ORG+(p.role!=="patron"&&p.year_label?" for the "+p.year_label+" administration":"")+"."};
+        "memberOf":{"@id":BASE+"#organization"},
+        "description":p.name+((past||[]).includes(p)?" served as ":" serves as ")+(pos||"a leader")+" of the "+ORG+(p.role!=="patron"&&p.year_label?" for the "+p.year_label+" administration":"")+"."};
+      if(!(past||[]).includes(p))n.worksFor={"@id":BASE+"#organization"};
       if(url)n.image={"@type":"ImageObject","url":url,"contentUrl":url,"caption":leaderAlt(p)};
       return n;
     });
@@ -1809,12 +1886,12 @@ function renderPeople(){
   const card=(p,fallback)=>`<div class="patron-card${p.role==="executive"?" pres":""}" role="button" tabindex="0" data-pid="${esc(p.id)}" aria-label="View ${esc(p.name)}"><div class="ph">${photo(p)}</div><b>${esc(p.name)}</b><span class="tag">${esc(p.position||fallback)}</span></div>`;
   if(!SHOW_FULL_LEADERSHIP){
     const three=pickThree(ex);
-    publishLeadersData(cur,three,[]);
+    publishLeadersData(cur,ex,[],past);
     clearInterval(lcTimer);lcSig="";if($("#leadShow"))$("#leadShow").innerHTML="";
     $("#leaders").innerHTML=three.length?`<div class="ppl exec3">${three.map(p=>person(p,true)).join("")}</div>`:'<div class="empty">The current executives will appear here once the admin adds them.</div>';
     return;
   }
-  publishLeadersData(cur,ex,ap);
+  publishLeadersData(cur,ex,ap,past);
   let h="";
   renderCarousel();   /* 1. the Patron and the current executives slide at the top, 5 seconds each */
   if(!people.length){$("#leaders").innerHTML='<div class="empty">Leadership profiles will appear here once the admin adds them.</div>';return}
@@ -3661,6 +3738,112 @@ function paintHello(){
   el.classList.toggle("min",min);$("#ahToggle").textContent=min?"Show tips":"Hide tips";$("#ahToggle").setAttribute("aria-expanded",String(!min));
 }
 $("#ahToggle").onclick=()=>{const el=$("#admHello"),min=!el.classList.contains("min");el.classList.toggle("min",min);try{sessionStorage.setItem("namsa_hello_min",min?"1":"0")}catch{}$("#ahToggle").textContent=min?"Show tips":"Hide tips";$("#ahToggle").setAttribute("aria-expanded",String(!min))};
+
+/* ---- NAMSA activities: the official record of what the association has done (shown under the Archives) ---- */
+const ASSOC_CATS=[["outreach","Outreach"],["programme","Programme"],["workshop","Workshop"],["meeting","Meeting"],["social","Sports and social"],["other","Other"]];
+const assocCatName=k=>(ASSOC_CATS.find(c=>c[0]===k)||["","Other"])[1];
+const assocPhotos=a=>(Array.isArray(a.photos)?a.photos:[]).map(safeUrl).filter(Boolean);
+const fmtDay=d=>{try{return new Date(String(d).slice(0,10)+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}catch{return ""}};
+function renderAssoc(){
+  const sec=$("#assoc"),box=$("#assocGrid");if(!sec||!box)return;
+  const all=assocActs.filter(a=>a.published!==false&&assocPhotos(a).length+String(a.title||"").length>0);
+  const show=all.length>0;
+  sec.hidden=!show;["navAssoc","footAssoc"].forEach(id=>{const el=$("#"+id);if(el)el.style.display=show?"":"none"});
+  if(!show)return;
+  const used=ASSOC_CATS.filter(c=>all.some(a=>a.category===c[0]));
+  if(assocCat!=="all"&&!all.some(a=>a.category===assocCat))assocCat="all";
+  $("#assocChips").innerHTML=used.length>1?[["all","All"],...used].map(([k,t])=>`<button type="button" class="achip ${assocCat===k?"on":""}" data-acat="${k}" aria-pressed="${assocCat===k}">${t}</button>`).join(""):"";
+  const list=all.filter(a=>assocCat==="all"||a.category===assocCat);
+  box.innerHTML=list.slice(0,assocShown).map(a=>{
+    const ph=assocPhotos(a),cover=ph[0];
+    return `<button type="button" class="acard" data-aid="${esc(a.id)}" aria-label="Open ${esc(a.title)}"><span class="aph">${cover?`<img src="${esc(cover)}" alt="${esc("Photo of the activity: "+a.title)}" loading="lazy" decoding="async">`:`<span class="anoimg">📋</span>`}<span class="ab">${esc(assocCatName(a.category))}</span></span><span class="abody"><b>${esc(a.title)}</b><small>${esc([fmtDay(a.activity_date),a.venue].filter(Boolean).join(" · "))}</small>${a.description?`<span class="ad">${esc(a.description)}</span>`:""}${ph.length>1?`<span class="an">📷 ${ph.length} pictures</span>`:""}</span></button>`;
+  }).join("");
+  const more=$("#assocMore");more.hidden=list.length<=assocShown;
+}
+let avList=[],avI=0;
+function paintAv(){
+  const has=avList.length,im=$("#avImg");
+  $("#avGal").hidden=!has;$("#avThumbs").hidden=avList.length<2;$("#avPrev").hidden=$("#avNext").hidden=avList.length<2;
+  if(has){im.src=avList[avI];im.alt="Picture "+(avI+1)+" of "+avList.length+": "+$("#avTitle").textContent}
+  $("#avThumbs").innerHTML=avList.map((u,i)=>`<button type="button" class="athumb ${i===avI?"on":""}" data-i="${i}" aria-label="Show picture ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("");
+}
+function openAssoc(id){
+  const a=assocActs.find(x=>String(x.id)===String(id));if(!a)return;
+  avList=assocPhotos(a);avI=0;
+  $("#avTitle").textContent=a.title;
+  $("#avMeta").textContent=[fmtDay(a.activity_date),a.venue,assocCatName(a.category)].filter(Boolean).join(" · ");
+  $("#avDesc").textContent=a.description||"";
+  paintAv();open("#viewA");
+}
+$("#assocGrid").addEventListener("click",e=>{const c=e.target.closest("[data-aid]");if(c)openAssoc(c.dataset.aid)});
+$("#assocChips").addEventListener("click",e=>{const c=e.target.closest("[data-acat]");if(c){assocCat=c.dataset.acat;assocShown=9;renderAssoc()}});
+$("#assocMore").onclick=()=>{assocShown+=9;renderAssoc()};
+$("#avPrev").onclick=()=>{if(avList.length){avI=(avI-1+avList.length)%avList.length;paintAv()}};
+$("#avNext").onclick=()=>{if(avList.length){avI=(avI+1)%avList.length;paintAv()}};
+$("#avThumbs").addEventListener("click",e=>{const t=e.target.closest("[data-i]");if(t){avI=+t.dataset.i;paintAv()}});
+document.addEventListener("keydown",e=>{if(!$("#viewA").classList.contains("show")||avList.length<2)return;if(e.key==="ArrowRight")$("#avNext").click();else if(e.key==="ArrowLeft")$("#avPrev").click()});
+
+/* admin: add, edit and remove activities (Archives tab, Super admin and Media head) */
+let asPhotos=[],asNew=[],asDrop=[];
+function renderAsThumbs(){
+  $("#asCount").textContent=asPhotos.length?asPhotos.length+" of 12 pictures. The first one is the cover.":"No pictures yet (up to 12).";
+  $("#asThumbs").innerHTML=asPhotos.map((u,i)=>`<div class="asth"><img src="${esc(u)}" alt="Picture ${i+1}"><div>${i?`<button type="button" class="btn alt" data-ascover="${i}" aria-label="Make picture ${i+1} the cover">★ Cover</button>`:'<span class="hint">Cover</span>'}<button type="button" class="btn alt" data-asrm="${i}" aria-label="Remove picture ${i+1}">✕</button></div></div>`).join("");
+}
+function asReset(){
+  asPhotos=[];asNew=[];asDrop=[];$("#asId").value="";$("#asTitle").value="";$("#asDate").value="";$("#asCat").value="outreach";$("#asVenue").value="";$("#asDesc").value="";$("#asPub").checked=true;$("#asCancel").hidden=true;$("#asSave").textContent="Save activity";$("#asErr").textContent="";renderAsThumbs();
+}
+$("#asFiles").onchange=async e=>{
+  const files=[...e.target.files];e.target.value="";if(!files.length)return;
+  const room=12-asPhotos.length;if(room<=0)return toast("One activity can have up to 12 pictures");
+  const use=files.slice(0,room);let n=0;
+  for(const f of use){
+    try{toast("Uploading picture "+(n+1)+" of "+use.length+"…");const u=await uploadImg(f,"assoc");asPhotos.push(u);asNew.push(u);n++}
+    catch(err){toast((err&&err.message)||"Upload failed")}
+  }
+  if(files.length>room)toast("Only the first "+room+" pictures were added (12 is the limit)");
+  renderAsThumbs();
+};
+$("#asThumbs").addEventListener("click",e=>{
+  const c=e.target.closest("[data-ascover]"),r=e.target.closest("[data-asrm]");
+  if(c){const i=+c.dataset.ascover,u=asPhotos.splice(i,1)[0];asPhotos.unshift(u);renderAsThumbs()}
+  if(r){const u=asPhotos.splice(+r.dataset.asrm,1)[0];if(asNew.includes(u)){asNew=asNew.filter(x=>x!==u);dropFile(u)}else asDrop.push(u);renderAsThumbs()}
+});
+$("#asCancel").onclick=()=>{asNew.forEach(dropFile);asReset()};
+$("#asSave").onclick=async()=>{
+  const err=m=>$("#asErr").textContent=m;
+  const title=$("#asTitle").value.trim(),date=$("#asDate").value;
+  if(!title)return err("Type the activity title.");
+  if(!date)return err("Choose the date of the activity.");
+  if(!asPhotos.length&&!$("#asDesc").value.trim())return err("Add at least one picture or write what happened.");
+  err("Saving…");
+  const row={title,activity_date:date,category:$("#asCat").value,venue:$("#asVenue").value.trim()||null,description:$("#asDesc").value.trim()||null,photos:asPhotos,published:$("#asPub").checked};
+  const id=$("#asId").value;
+  const {error}=id?await sb.from(CONFIG.ASSOC).update(row).eq("id",id):await sb.from(CONFIG.ASSOC).insert(row);
+  if(error)return err("Could not save: "+error.message+(/relation|does not exist|schema cache/i.test(error.message)?" Run the namsa-activities.sql file in Supabase first.":""));
+  asDrop.forEach(dropFile);toast(id?"Activity updated":"Activity saved");asReset();load();
+};
+function renderAssocAdmin(){
+  const box=$("#asAdmList");if(!box)return;
+  if(!assocActs.length){box.innerHTML='<p class="hint">No activities yet. Add the first one above.</p>';return}
+  box.innerHTML=assocActs.map(a=>{const ph=assocPhotos(a);
+    return `<div class="item"><div style="display:flex;gap:12px;align-items:center;flex:1;min-width:0">${ph[0]?`<img src="${esc(ph[0])}" alt="" width="64" height="64" style="border-radius:12px;object-fit:cover;flex:none">`:""}<div style="min-width:0"><b>${esc(a.title)}</b><div class="hint">${esc([fmtDay(a.activity_date),assocCatName(a.category),ph.length+" picture"+(ph.length===1?"":"s"),a.published===false?"Not published":"Published"].filter(Boolean).join(" · "))}</div></div></div><div class="row" style="margin:0"><button class="btn alt" type="button" data-asedit="${esc(a.id)}">Edit</button><button class="btn red" type="button" data-asdel="${esc(a.id)}">Delete</button></div></div>`}).join("");
+}
+$("#asAdmList").addEventListener("click",async e=>{
+  const ed=e.target.closest("[data-asedit]"),dl=e.target.closest("[data-asdel]");
+  if(ed){
+    const a=assocActs.find(x=>String(x.id)===ed.dataset.asedit);if(!a)return;
+    asReset();asPhotos=assocPhotos(a);
+    $("#asId").value=a.id;$("#asTitle").value=a.title||"";$("#asDate").value=String(a.activity_date||"").slice(0,10);$("#asCat").value=a.category||"other";$("#asVenue").value=a.venue||"";$("#asDesc").value=a.description||"";$("#asPub").checked=a.published!==false;
+    $("#asCancel").hidden=false;$("#asSave").textContent="Update activity";renderAsThumbs();$("#asTitle").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  if(dl){
+    const a=assocActs.find(x=>String(x.id)===dl.dataset.asdel);if(!a)return;
+    if(!confirm("Delete \u201c"+a.title+"\u201d and all its pictures? This cannot be undone."))return;
+    const {error}=await sb.from(CONFIG.ASSOC).delete().eq("id",a.id);
+    if(error)return toast("Delete failed: "+error.message);
+    assocPhotos(a).forEach(dropFile);toast("Activity deleted");load();
+  }
+});
 
 /* ---- scroll reveal ---- */
 (function(){
