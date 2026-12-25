@@ -1362,6 +1362,15 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <label for="fi">Or type your own emoji</label><input type="text" id="fi" maxlength="4">
     <label class="chk"><input type="checkbox" id="fs"> Mark as Coming Soon</label>
     <label class="chk"><input type="checkbox" id="fr"> Requires paid NAMSA dues (index number check)</label>
+    <label for="fl">📍 Location for this committee</label>
+    <select id="fl"><option value="ask">Ask for location (the committee can use it)</option><option value="required">Require location to open</option><option value="off">Do not ask for location</option></select>
+    <p class="hint" id="flNote"></p>
+    <div id="geoBox" hidden>
+      <p class="hint">Optional geofence: students must be inside this area to open the committee, for example the lecture hall for attendance. Leave all three boxes empty to only require location permission.</p>
+      <div class="row"><div><label for="fgLat">Latitude</label><input type="text" id="fgLat" inputmode="decimal" placeholder="5.6037"></div><div><label for="fgLng">Longitude</label><input type="text" id="fgLng" inputmode="decimal" placeholder="-0.1870"></div><div><label for="fgR">Radius (metres)</label><input type="text" id="fgR" inputmode="numeric" placeholder="200"></div></div>
+      <button type="button" class="btn alt" id="fgHere">📍 Use my current location as the centre</button>
+      <p class="hint" id="fgNote"></p>
+    </div>
     <div class="err" id="formErr"></div>
     <div class="row"><button class="btn alt" data-close>Cancel</button><button class="btn" id="saveBtn">Save committee</button></div>
   </div>
@@ -2097,7 +2106,7 @@ function renderAdmin(){
     return `<div class="crow">
     <div class="chead">
       <div class="ico">${esc(c.icon||"🏛️")}</div>
-      <div class="t"><b>${esc(c.name)}</b><div class="chips">${c.coming_soon?'<span class="chip">Coming soon</span>':""}${c.requires_dues?'<span class="chip dues">🔒 Dues required</span>':""}${has?'<span class="chip ok">✓ Link saved</span>':'<span class="chip no">No link yet</span>'}</div></div>
+      <div class="t"><b>${esc(c.name)}</b><div class="chips">${c.coming_soon?'<span class="chip">Coming soon</span>':""}${c.requires_dues?'<span class="chip dues">🔒 Dues required</span>':""}${locChip(c)}${has?'<span class="chip ok">✓ Link saved</span>':'<span class="chip no">No link yet</span>'}</div></div>
       <div class="acts"><button class="btn alt" data-edit="${esc(c.id)}">Edit</button><button class="btn red" data-del="${esc(c.id)}">Delete</button></div>
     </div>
     <div class="lrow"><input type="url" data-linkin="${esc(c.id)}" value="${esc(lk)}" placeholder="Paste the committee website link (https://…)" aria-label="Link for ${esc(c.name)}"><button class="btn" data-savelink="${esc(c.id)}">Save link</button></div>
@@ -2268,6 +2277,7 @@ function openForm(c){
   $("#formT").textContent=c?"Edit committee":"Add committee";
   $("#fn").value=c?.name||"";$("#fd").value=c?.description||"";$("#fu").value=(c?links[c.id]:"")||"";
   $("#fs").checked=!!c?.coming_soon;$("#fr").checked=!!c?.requires_dues;pickedIcon=c?.icon||"🏛️";$("#fi").value="";
+  $("#fl").value=c?.location_mode||"ask";$("#fgLat").value=c?.geo_lat??"";$("#fgLng").value=c?.geo_lng??"";$("#fgR").value=c?.geo_radius_m??"";$("#fgNote").textContent="";paintFl();
   $("#formErr").textContent="";drawIcons();open("#formO");
 }
 $("#addBtn").onclick=()=>openForm();
@@ -2287,19 +2297,28 @@ $("#saveBtn").onclick=async()=>{
   if(!name){$("#formErr").textContent="Enter a committee name.";return}
   if(url&&!safeUrl(url)){$("#formErr").textContent="Enter a full link starting with https://";return}
   const row={name,description:$("#fd").value.trim(),has_link:!!url,icon:pickedIcon,coming_soon:$("#fs").checked,requires_dues:$("#fr").checked};
-  let error,id=editingId;
-  if(id)({error}=await sb.from(CONFIG.TABLE).update(row).eq("id",id));
-  else{
-    row.sort_order=list.reduce((m,c)=>Math.max(m,c.sort_order||0),0)+1;
-    const r=await sb.from(CONFIG.TABLE).insert(row).select("id").single();
-    error=r.error;id=r.data?.id;
+  /* location rule for this committee */
+  const mode=$("#fl").value,gl=$("#fgLat").value.trim(),gn=$("#fgLng").value.trim(),gr=$("#fgR").value.trim();
+  let geo={geo_lat:null,geo_lng:null,geo_radius_m:null};
+  if(mode==="required"&&(gl||gn||gr)){
+    const la=parseFloat(gl),ln=parseFloat(gn),rd=parseInt(gr,10);
+    if(!(la>=-90&&la<=90)||!(ln>=-180&&ln<=180)||!(rd>=20&&rd<=50000)){$("#formErr").textContent="For the geofence, enter a latitude (-90 to 90), a longitude (-180 to 180) and a radius of 20 to 50000 metres, or empty all three boxes.";return}
+    geo={geo_lat:la,geo_lng:ln,geo_radius_m:rd};
   }
+  Object.assign(row,{location_mode:mode},geo);
+  let error,id=editingId,noLocCols=false;
+  const write=async r=>id?await sb.from(CONFIG.TABLE).update(r).eq("id",id):await sb.from(CONFIG.TABLE).insert({...r,sort_order:list.reduce((m,c)=>Math.max(m,c.sort_order||0),0)+1}).select("id").single();
+  let r1=await write(row);
+  if(r1.error&&/location_mode|geo_lat|geo_lng|geo_radius|schema cache/i.test(r1.error.message)){   /* the SQL for locations has not been run yet: save the rest anyway */
+    noLocCols=true;const r2={...row};["location_mode","geo_lat","geo_lng","geo_radius_m"].forEach(k=>delete r2[k]);r1=await write(r2);
+  }
+  error=r1.error;if(!id)id=r1.data?.id;
   if(!error){
     if(url){({error}=await sb.from(CONFIG.LINKS).upsert({committee_id:id,url}))}
     else if(editingId){({error}=await sb.from(CONFIG.LINKS).delete().eq("committee_id",id))}
   }
   if(error){$("#formErr").textContent="Save failed: "+error.message;return}
-  close();toast("Committee saved");load();
+  close();toast(noLocCols?"Committee saved, but its location setting was not saved. Run namsa-committee-location.sql in Supabase first.":"Committee saved");load();
 };
 $("#seedBtn").onclick=async()=>{
   if(!confirm("Add the 12 default committees? Existing ones are kept."))return;
@@ -2378,7 +2397,7 @@ function openViewer(c,u){
   curViewC=c;
   $("#vTitle").textContent=c.name;$("#vLoad").style.display="block";
   $("#vFrame").onload=()=>{$("#vLoad").style.display="none";locPush();attPush()};
-  $("#vFrame").setAttribute("allow",locOn()?"fullscreen; geolocation":"fullscreen");   /* location switched off: the committee page cannot ask either */
+  $("#vFrame").setAttribute("allow",locMode(c)==="off"?"fullscreen":"fullscreen; geolocation");   /* location switched off: the committee page cannot ask either */
   $("#vFrame").src=u;$("#viewer").classList.add("show");document.body.style.overflow="hidden";
   location.hash="viewer";
 }
@@ -3055,7 +3074,8 @@ $("#clGo").onclick=async()=>{
 $("#cfmGo").onclick=async()=>{
   const c=cfmC;if(!c)return;
   $("#cfmErr").textContent="Verifying…";$("#cfmBad").hidden=true;
-  await locEnsure(c);   /* asks for location if needed; if already allowed there is no new question */
+  if(locMode(c)==="required"){const g=await locGate(c);if(!g.ok){$("#cfmErr").textContent=g.msg;return}}
+  else await locEnsure(c);   /* asks for location if needed; if already allowed there is no new question */
   $("#cfmErr").textContent="Verifying…";
   const r=await sso("/authorize",{committee_id:c.id});
   $("#cfmErr").textContent="";
@@ -3869,6 +3889,52 @@ $("#asAdmList").addEventListener("click",async e=>{
   }
 });
 
+/* ---- per-committee location rules and geofence ----
+   location_mode: "ask" (default, as before), "required" (must allow location, and optionally be inside an area) or "off".
+   The master switch in the Security tab wins: when it is off, no committee asks for location. */
+function locMode(c){if(!locOn())return "off";const m=c&&c.location_mode;return m==="off"||m==="required"?m:"ask"}
+function locModeById(id){return locMode((list||[]).find(x=>String(x.id)===String(id)))}
+function geoOf(c){
+  if(!c||c.geo_lat==null||c.geo_lng==null||c.geo_radius_m==null)return null;
+  const lat=Number(c.geo_lat),lng=Number(c.geo_lng),r=Number(c.geo_radius_m);
+  return isFinite(lat)&&isFinite(lng)&&r>0?{lat,lng,r}:null;
+}
+function distM(lat1,lng1,lat2,lng2){const R=6371000,t=Math.PI/180,a=(lat2-lat1)*t,b=(lng2-lng1)*t,h=Math.sin(a/2)**2+Math.cos(lat1*t)*Math.cos(lat2*t)*Math.sin(b/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const fmtDist=m=>m>=1000?(m/1000).toFixed(1)+" km":Math.round(m)+" m";
+async function locGate(c){
+  const r=await locGet(c.id);
+  if(!r.ok){
+    return {ok:false,msg:r.reason==="denied"?"This committee needs your location. Location is blocked for this site: allow it in your browser settings, then tap Continue again."
+      :r.reason==="insecure"?"Location only works on a secure (https://) page. Please open the site from its https:// address."
+      :"We could not find your location. Check that Location / GPS is on, then tap Continue again."};
+  }
+  const g=geoOf(c);if(!g)return {ok:true};
+  const pos=r.pos,d=distM(g.lat,g.lng,pos.lat,pos.lng),slack=Math.min(Number(pos.accuracy)||0,150);   /* a poor GPS fix gets the benefit of the doubt, up to 150 m */
+  if(d-slack>g.r)return {ok:false,msg:"You are about "+fmtDist(d)+" from the allowed area. You must be within "+fmtDist(g.r)+" of the meeting place to open this committee."};
+  return {ok:true};
+}
+
+function locChip(c){
+  const m=c.location_mode||"ask";
+  if(m==="off")return '<span class="chip">📍 No location</span>';
+  if(m==="required"){const g=geoOf(c);return '<span class="chip dues">📍 Location required'+(g?" · "+g.r+" m area":"")+'</span>'}
+  return '<span class="chip ok">📍 Asks location</span>';
+}
+function paintFl(){
+  const m=$("#fl").value;$("#geoBox").hidden=m!=="required";
+  $("#flNote").textContent=!locOn()?"The master location switch in the Security tab is OFF, so no committee asks for location right now.":m==="required"?"Students must allow location before this committee opens.":m==="off"?"This committee never asks for location and cannot ask for it itself.":"Students are asked for location. If they refuse, the committee still opens.";
+}
+$("#fl").onchange=paintFl;
+$("#fgHere").onclick=()=>{
+  const n=$("#fgNote");
+  if(!navigator.geolocation){n.textContent="This browser cannot find its location.";return}
+  n.textContent="Finding your location… allow it if your browser asks.";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    $("#fgLat").value=pos.coords.latitude.toFixed(6);$("#fgLng").value=pos.coords.longitude.toFixed(6);if(!$("#fgR").value.trim())$("#fgR").value="200";
+    n.textContent="Done. The centre is where you are now (accuracy about "+Math.round(pos.coords.accuracy)+" m). Change the radius if needed.";
+  },()=>{n.textContent="Could not get your location. Allow location for this site, or type the coordinates yourself."},{enableHighAccuracy:true,timeout:20000});
+};
+
 /* ---- location switch (Security tab): "ask_location" is 1 (ask) or 0 (never ask) ---- */
 function locOn(){return settings.ask_location!=="0"}
 function paintLocSwitch(){
@@ -4069,13 +4135,13 @@ function locSaveStatus(status){
   fetch(CONFIG.SUPABASE_URL+"/rest/v1/rpc/namsa_save_location_status",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+stuToken},body:JSON.stringify({p_status:status,p_platform:locPlatform()})}).catch(()=>{});
 }
 function locSavePoint(pos,committeeId){
-  if(!stuToken||!configured||!locOn())return;
+  if(!stuToken||!configured||locModeById(committeeId)==="off")return;
   fetch(CONFIG.SUPABASE_URL+"/rest/v1/rpc/namsa_save_location",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+stuToken},body:JSON.stringify({p_lat:pos.lat,p_lng:pos.lng,p_accuracy:pos.accuracy,p_committee_id:committeeId==null?null:String(committeeId),p_platform:locPlatform()})}).catch(()=>{});
 }
 /* one safe wrapper around navigator.geolocation.getCurrentPosition */
 function locGet(committeeId){window.__busy(1);return locGetRaw(committeeId).finally(()=>window.__busy(-1))}
 function locGetRaw(committeeId){
-  if(!locOn())return Promise.resolve({ok:false,reason:"off"});
+  if(locModeById(committeeId)==="off")return Promise.resolve({ok:false,reason:"off"});
   return new Promise(resolve=>{
     if(LOC.pos&&Date.now()-LOC.at<300000)return resolve({ok:true,pos:LOC.pos});          /* reuse a recent position */
     if(!window.isSecureContext)return resolve({ok:false,reason:"insecure"});              /* geolocation needs https:// */
@@ -4096,12 +4162,13 @@ function locHelpHtml(){
 /* paint the Location box in the open-committee pop-up */
 function locPaint(status,note){
   const box=$("#locBox"),msg=$("#locMsg"),help=$("#locHelp"),btn=$("#locBtn");if(!box)return;
+  const req=locMode(cfmC)==="required";
   box.className="locbox"+(status==="granted"?" ok":(status==="prompt"?"":" bad"));
   help.hidden=true;btn.hidden=false;btn.textContent="Allow location";
   const T={
     granted:"✅ Location is on. Thank you.",
-    prompt:"This committee may need your location. It is only requested when you tap the button.",
-    denied:"Location is blocked. The committee will still open, but some features may not work until you allow it.",
+    prompt:req?"This committee needs your location before it opens."+(geoOf(cfmC)?" You must be inside the allowed area.":""):"This committee may need your location. It is only requested when you tap the button.",
+    denied:req?"Location is blocked. This committee cannot open until you allow it.":"Location is blocked. The committee will still open, but some features may not work until you allow it.",
     unavailable:"Your device could not find its location. Check that Location / GPS is on, then try again.",
     timeout:"Finding your location took too long. Move to a spot with better signal and try again.",
     insecure:"Location only works on a secure (https://) page. Please open the site from its https:// address."
@@ -4114,8 +4181,8 @@ function locPaint(status,note){
 }
 /* when the pop-up opens: never ask. Only read the current state (and read silently if already granted). */
 async function locUi(){
-  const lb=$("#locBox");if(lb)lb.hidden=!locOn();
-  if(!locOn())return;
+  const lb=$("#locBox"),mode=locMode(cfmC);if(lb)lb.hidden=mode==="off";
+  if(mode==="off")return;
   if(!window.isSecureContext)return locPaint("insecure");
   const st=await locPerm();
   if(st==="granted"){locPaint("granted","Checking your location…");const r=await locGet(cfmC&&cfmC.id);return locPaint(r.ok?"granted":r.reason)}
@@ -4129,7 +4196,7 @@ async function locUi(){
 }
 /* make sure the student has been asked for location before the committee opens (never blocks: if they say no, the committee still opens and shows its own help) */
 async function locEnsure(c){
-  if(!locOn())return;
+  if(locMode(c)==="off")return;
   if(!window.isSecureContext||!navigator.geolocation)return;
   const st=await locPerm();
   if(st==="denied"){locPaint("denied");return}
@@ -4146,7 +4213,7 @@ $("#locBtn").onclick=async()=>{
 };
 /* message the committee page receives */
 async function locForCommittee(){
-  if(!locOn())return{type:"namsa-location",status:"off"};
+  if(locMode(curViewC||cfmC)==="off")return{type:"namsa-location",status:"off"};
   const st=await locPerm();
   if(st==="granted"&&!LOC.pos)await locGet(cfmC&&cfmC.id);
   if(LOC.pos&&Date.now()-LOC.at<600000)return{type:"namsa-location",status:"granted",lat:LOC.pos.lat,lng:LOC.pos.lng,accuracy:LOC.pos.accuracy,ts:LOC.pos.ts};
