@@ -12,7 +12,8 @@ import {createHash} from "node:crypto";
 import {fileURLToPath} from "node:url";
 import {dirname,join} from "node:path";
 
-const TEMPLATE_V="3";
+const TEMPLATE_V="4";
+const DEFAULT_BODIES=["Chief Justice\u2019s Office","Electoral Commission (EC)","Welfare Committee","Examination Committee","Editorial Committee","Clinical Committee","Health and Education Committee","Financial Committee","Organizing Committee","Women\u2019s Commissioners Committee"];
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),"..");
 const SITE="https://namsapu.com/";
 const ORG="Nursing and Midwifery Students\u2019 Association, Pentecost University (NAMSA-PU)";
@@ -21,16 +22,21 @@ const idx=readFileSync(idxPath,"utf8");
 const url=(process.env.SUPABASE_URL||(/SUPABASE_URL:\s*"([^"]+)"/.exec(idx)||[])[1]||"").replace(/\/+$/,"");
 const key=process.env.SUPABASE_ANON_KEY||(/SUPABASE_ANON_KEY:\s*"([^"]+)"/.exec(idx)||[])[1]||"";
 const table=(/PEOPLE:\s*"([^"]+)"/.exec(idx)||[])[1]||"namsa_portal_people";
+const settingsTable=(/SETTINGS:\s*"([^"]+)"/.exec(idx)||[])[1]||"namsa_portal_settings";
 const POSITIONS=JSON.parse((/const POSITIONS=(\[[^\]]*\])/.exec(idx)||[])[1]||"[]");
 if(!url||!key){console.error("Could not find the Supabase address and public key in index.html");process.exit(1)}
 
 /* ---------- ONE function builds the page text. The server (here) and the browser (inside leadership.html) both use it. ---------- */
-const RENDER_SRC=String.raw`function(people,POS,SITE,ORG){
+const RENDER_SRC=String.raw`function(people,POS,SITE,ORG,BODIES){
   var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
   var safeUrl=function(u){u=String(u||"").trim();if(/^https:\/\//i.test(u))return u;if(u.charAt(0)==="/"&&u.charAt(1)!=="/")return SITE.replace(/\/$/,"")+u;return ""};
   var desc=function(a,b){return b.localeCompare(a,undefined,{numeric:true})};
   var rank=function(p){var i=POS.findIndex(function(x){return x.toLowerCase()===(p.position||"").trim().toLowerCase()});return i<0?99:i};
-  var byRole=function(a,b){return (a.role===b.role?0:a.role==="executive"?-1:1)||rank(a)-rank(b)||(a.sort_order||0)-(b.sort_order||0)};
+  BODIES=BODIES||[];
+  var RR={head:0,deputy:1,financial:2,secretary:3,member:4};
+  var bi=function(p){var i=BODIES.indexOf(p.committee||"");return i>=0?i:(p.committee?BODIES.length:BODIES.length+1)};
+  var apCmp=function(a,b){return bi(a)-bi(b)||(RR[a.committee_role]!=null?RR[a.committee_role]:9)-(RR[b.committee_role]!=null?RR[b.committee_role]:9)||(a.sort_order||0)-(b.sort_order||0)||String(a.name).localeCompare(String(b.name))};
+  var byRole=function(a,b){return (a.role===b.role?0:a.role==="executive"?-1:1)||(a.role==="appointee"&&b.role==="appointee"?apCmp(a,b):0)||rank(a)-rank(b)||(a.sort_order||0)-(b.sort_order||0)};
   var staff=people.filter(function(p){return p.role!=="patron"});
   var years=[];staff.forEach(function(p){if(!p.archived&&p.year_label&&years.indexOf(p.year_label)<0)years.push(p.year_label)});years.sort(desc);
   var cur=years[0]||"";
@@ -48,7 +54,13 @@ const RENDER_SRC=String.raw`function(people,POS,SITE,ORG){
   var html="";
   if(ex.length)html+='<p class="sentence">The current executives of NAMSA-PU'+(cur?" for the "+esc(cur)+" administration":"")+" are: "+nameList(ex)+".</p>";
   if(ap.length)html+='<p class="sentence">The current appointees are: '+nameList(ap)+".</p>";
-  html+=group("Current executives"+yr,ex)+group("Appointees"+yr,ap)+group("Patrons",patrons);
+  var apGroups=function(){
+    var names=BODIES.slice();ap.forEach(function(p){if(p.committee&&names.indexOf(p.committee)<0)names.push(p.committee)});
+    var out="";names.forEach(function(b){var g=ap.filter(function(p){return p.committee===b});if(g.length)out+="<h3>"+esc(b)+'</h3><ul class="cards">'+g.map(card).join("")+"</ul>"});
+    var rest=ap.filter(function(p){return !p.committee});if(rest.length)out+='<h3>Other appointees</h3><ul class="cards">'+rest.map(card).join("")+"</ul>";
+    return out?"<section><h2>Appointees"+yr+"</h2>"+out+"</section>":"";
+  };
+  html+=group("Current executives"+yr,ex)+apGroups()+group("Patrons",patrons);
   if(pastYears.length){html+="<h2>Past executives and appointees</h2>";
     pastYears.forEach(function(y){html+="<section><h3>"+esc(y)+" administration</h3><ul class=\"cards\">"+past.filter(function(p){return (p.year_label||"Earlier")===y}).sort(byRole).map(card).join("")+"</ul></section>"})}
   if(!people.length)html='<p class="sentence">The list of executives, appointees and patrons is loading.</p>';
@@ -71,17 +83,18 @@ const RENDER_SRC=String.raw`function(people,POS,SITE,ORG){
 const renderLeaders=new Function("return ("+RENDER_SRC+")")();
 
 /* ---------- read the list ---------- */
-let people=[];
+let people=[],BODIES=DEFAULT_BODIES;
 if(!process.env.BUILD_TEMPLATE){
   const headers={apikey:key};if(key.startsWith("eyJ"))headers.Authorization="Bearer "+key;
   const res=await fetch(`${url}/rest/v1/${table}?select=*&order=sort_order.asc,created_at.asc`,{headers});
   if(!res.ok){console.error("Could not read the leaders list:",res.status,await res.text());process.exit(1)}
   people=await res.json();
+  try{const sr=await fetch(`${url}/rest/v1/${settingsTable}?key=eq.appointee_bodies&select=value`,{headers});if(sr.ok){const a=JSON.parse(((await sr.json())[0]||{}).value||"null");if(Array.isArray(a)&&a.length)BODIES=a.map(String)}}catch{}
   if(!Array.isArray(people)||!people.length){console.log("The leaders list is empty. Nothing was changed.");process.exit(0)}
 }
-const R=renderLeaders(people,POSITIONS,SITE,ORG);
+const R=renderLeaders(people,POSITIONS,SITE,ORG,BODIES);
 const ldJson=JSON.stringify(R.ld).replace(/</g,"\\u003c");
-const hash=createHash("sha256").update(TEMPLATE_V+R.html+R.facts+ldJson).digest("hex").slice(0,16);
+const hash=createHash("sha256").update(TEMPLATE_V+JSON.stringify(BODIES)+R.html+R.facts+ldJson).digest("hex").slice(0,16);
 const today=new Date().toISOString().slice(0,10);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -140,11 +153,14 @@ ${R.html}
   var RL=${RENDER_SRC};
   var POS=${JSON.stringify(POSITIONS)},SITE=${JSON.stringify(SITE)},ORG=${JSON.stringify(ORG)};
   var h={apikey:${JSON.stringify(key)}};if(${JSON.stringify(key)}.indexOf("eyJ")===0)h.Authorization="Bearer "+${JSON.stringify(key)};
-  fetch(${JSON.stringify(url)}+"/rest/v1/"+${JSON.stringify(table)}+"?select=*&order=sort_order.asc,created_at.asc",{headers:h})
+  var BODIES=${JSON.stringify(BODIES)};
+  fetch(${JSON.stringify(url)}+"/rest/v1/"+${JSON.stringify(settingsTable)}+"?key=eq.appointee_bodies&select=value",{headers:h})
+    .then(function(r){return r.ok?r.json():[]}).then(function(a){try{var v=JSON.parse((a[0]||{}).value||"null");if(v&&v.length)BODIES=v}catch(e){}}).catch(function(){})
+    .then(function(){return fetch(${JSON.stringify(url)}+"/rest/v1/"+${JSON.stringify(table)}+"?select=*&order=sort_order.asc,created_at.asc",{headers:h})})
     .then(function(r){return r.ok?r.json():Promise.reject()})
     .then(function(rows){
       if(!rows||!rows.length)return;
-      var r=RL(rows,POS,SITE,ORG);
+      var r=RL(rows,POS,SITE,ORG,BODIES);
       document.getElementById("leadMain").innerHTML=r.html;
       var ld=document.getElementById("ldLeaders");if(ld)ld.textContent=JSON.stringify(r.ld);
       if(r.cur)document.title="Current Executives of NAMSA-PU ("+r.cur+") | Nursing and Midwifery Students\\u2019 Association, Pentecost University";
