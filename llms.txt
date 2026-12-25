@@ -1,24 +1,25 @@
-# NAMSA-PU
+# NAMSA-PU Official Website
 
-> The official website of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU). Motto: "Empowered to Care". Established 2017.
+> The official website of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU). Not related to the US company called NAMSA.
 
-NAMSA-PU is the students’ association for nursing and midwifery students of Pentecost University, Ghana. The official website is https://namsapu.com/.
+## Current executives (2026/2027)
+- DENYO GIDEON: President
+- ANIM EMMANUEL: Vice President
+- Samuel Adu Owusu: Secretary
+- Okutu Rachael Akweley: Women's Commissioner
+- Obeng Kelvin: PRO
+- MARTINA LOIS SOLOMON: Organizer
+- OPPONG RONALD AMISSAH: Chief Justice
 
-## Official information
-- Full name: Nursing and Midwifery Students’ Association, Pentecost University
-- Abbreviation: NAMSA-PU
-- University: Pentecost University
-- Website: https://namsapu.com/
-- Address: Pentecost University, PO Box 001, Accra, Ghana
-- Contact email: namsapu359@gmail.com
-- Official logo: https://namsapu.com/namsa-pu-logo.png
+## Current appointees (2026/2027)
+- LARBI ABIGAIL: CLINICAL COMMITTEE HEAD
+- Nseh Ekenam Joyceline: Deputy Chief Justice
 
-## Where to find things
-- Leadership: https://namsapu.com/#leadership
-- Committees: https://namsapu.com/#committees
-- NAMSA Archives (history of NAMSA and each administration's end-of-term report): https://namsapu.com/#archives
-- About: https://namsapu.com/#about
-- Contact: https://namsapu.com/#contact
+## Past executives and appointees
 
-## Note
-Information about current and former officeholders is published only after it has been verified by the association. Where something is not on the website, it has not been officially published.
+### 2025/2026 administration
+- FRIMPONG EMMANUEL: ELECTORAL COMMISSIONER
+
+## Pages
+- [Home](https://namsapu.com/)
+- [Current executives](https://namsapu.com/leadership.html)
