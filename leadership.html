@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Current Executives of NAMSA-PU | Nursing and Midwifery Students’ Association, Pentecost University</title>
+<meta name="description" content="The current executives, appointees, patrons and past executives of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU).">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://namsapu.com/leadership.html">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Current Executives of NAMSA-PU | Nursing and Midwifery Students’ Association, Pentecost University">
+<meta property="og:description" content="The current executives, appointees, patrons and past executives of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU).">
+<meta property="og:url" content="https://namsapu.com/leadership.html">
+<script type="application/ld+json" id="ldLeaders">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://namsapu.com/#organization","member":[]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NAMSA-PU","item":"https://namsapu.com/"},{"@type":"ListItem","position":2,"name":"Leadership","item":"https://namsapu.com/leadership.html"}]}</script>
+<style>
+:root{--navy:#0c3a66;--green:#059669;--ink:#0f2a3d;--muted:#4f6577;--line:#d9e6ea;--bg:#f3f9fa}
+@media (prefers-color-scheme:dark){:root{--ink:#e7f0f5;--muted:#a9bccb;--line:#26435a;--bg:#0b1a26}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#082b4d,#0f5c93);color:#fff;padding:28px 5% 34px}
+header a{color:#bae6fd}header h1{margin:10px 0 6px;font-size:clamp(1.7rem,4.5vw,2.5rem)}header p{margin:0;max-width:720px;color:#d6e9f7}
+main{max-width:960px;margin:0 auto;padding:24px 5% 60px}
+h2{color:var(--navy);margin:34px 0 12px;font-size:1.35rem;border-bottom:3px solid var(--green);padding-bottom:6px}
+h3{margin:18px 0 8px}
+@media (prefers-color-scheme:dark){h2{color:#8fd3ff}}
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.04)}
+.card img,.ini{flex:none;width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--line)}
+.ini{display:grid;place-items:center;font-weight:800;color:var(--navy)}
+.card b{display:block}.card small{color:var(--muted)}
+.sentence{background:rgba(5,150,105,.1);border-left:5px solid var(--green);padding:12px 16px;border-radius:12px;margin:18px 0}
+</style>
+</head>
+<body>
+<header>
+<a href="/">&larr; NAMSA-PU home</a>
+<h1>Current Executives of NAMSA-PU</h1>
+<p>The current executives, appointees, patrons and past executives of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU).</p>
+</header>
+<main id="leadMain">
+<p class="sentence">The list of executives, appointees and patrons is loading.</p>
+</main>
+<p style="max-width:960px;margin:0 auto;padding:0 5% 50px"><a href="/">Back to the NAMSA-PU website</a> &middot; <a href="/#leadership">See the leaders on the home page</a></p>
+<script>
+/* Keeps this page up to date in the browser, using the same public list and the same rules as the page text above. */
+(function(){
+  var RL=function(people,POS,SITE,ORG){
+  var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var safeUrl=function(u){u=String(u||"").trim();if(/^https:\/\//i.test(u))return u;if(u.charAt(0)==="/"&&u.charAt(1)!=="/")return SITE.replace(/\/$/,"")+u;return ""};
+  var desc=function(a,b){return b.localeCompare(a,undefined,{numeric:true})};
+  var rank=function(p){var i=POS.findIndex(function(x){return x.toLowerCase()===(p.position||"").trim().toLowerCase()});return i<0?99:i};
+  var byRole=function(a,b){return (a.role===b.role?0:a.role==="executive"?-1:1)||rank(a)-rank(b)||(a.sort_order||0)-(b.sort_order||0)};
+  var staff=people.filter(function(p){return p.role!=="patron"});
+  var years=[];staff.forEach(function(p){if(!p.archived&&p.year_label&&years.indexOf(p.year_label)<0)years.push(p.year_label)});years.sort(desc);
+  var cur=years[0]||"";
+  var live=staff.filter(function(p){return !p.archived&&p.year_label===cur});
+  var ex=live.filter(function(p){return p.role==="executive"}).sort(byRole), ap=live.filter(function(p){return p.role==="appointee"}).sort(byRole);
+  var past=staff.filter(function(p){return p.archived||p.year_label!==cur});
+  var patrons=people.filter(function(p){return p.role==="patron"&&!p.archived});
+  var pastYears=[];past.forEach(function(p){var y=p.year_label||"Earlier";if(pastYears.indexOf(y)<0)pastYears.push(y)});pastYears.sort(desc);
+  var nameList=function(a){return a.map(function(p){return esc(p.name)+(p.position?" ("+esc(p.position)+")":"")}).join("; ")};
+  var card=function(p){var u=safeUrl(p.photo_url),pos=p.position||(p.role==="patron"?"Patron":"");
+    var ini=String(p.name||"").split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0)}).join("").toUpperCase();
+    return '<li class="card">'+(u?'<img src="'+esc(u)+'" alt="'+esc("Photo of "+p.name+(pos?", "+pos+" of NAMSA-PU":""))+'" width="84" height="84" loading="lazy" decoding="async">':'<span class="ini" aria-hidden="true">'+esc(ini)+'</span>')+'<div><b>'+esc(p.name)+'</b><small>'+esc(pos)+'</small></div></li>'};
+  var group=function(title,arr){return arr.length?'<section><h2>'+title+'</h2><ul class="cards">'+arr.map(card).join("")+'</ul></section>':""};
+  var yr=cur?" ("+esc(cur)+")":"";
+  var html="";
+  if(ex.length)html+='<p class="sentence">The current executives of NAMSA-PU'+(cur?" for the "+esc(cur)+" administration":"")+" are: "+nameList(ex)+".</p>";
+  if(ap.length)html+='<p class="sentence">The current appointees are: '+nameList(ap)+".</p>";
+  html+=group("Current executives"+yr,ex)+group("Appointees"+yr,ap)+group("Patrons",patrons);
+  if(pastYears.length){html+="<h2>Past executives and appointees</h2>";
+    pastYears.forEach(function(y){html+="<section><h3>"+esc(y)+" administration</h3><ul class=\"cards\">"+past.filter(function(p){return (p.year_label||"Earlier")===y}).sort(byRole).map(card).join("")+"</ul></section>"})}
+  if(!people.length)html='<p class="sentence">The list of executives, appointees and patrons is loading.</p>';
+  var pres=ex.filter(function(p){return /^\s*(the\s+)?president\s*$/i.test(p.position||"")})[0];
+  var vice=ex.filter(function(p){return /vice[\s-]*president/i.test(p.position||"")})[0];
+  var sec=ex.filter(function(p){return /general\s*secretary/i.test(p.position||"")})[0]||ex.filter(function(p){return /^\s*secretary\s*$/i.test(p.position||"")})[0]||ex.filter(function(p){return /secretary/i.test(p.position||"")&&!/(financial|organi[sz]ing|assistant|vice)/i.test(p.position||"")})[0];
+  var three=[pres,vice,sec].filter(Boolean);
+  var facts=three.map(function(p,i){return (i===0?"The current ":"The ")+esc(p.position||"Executive")+" is <b>"+esc(p.name)+"</b>."}).join(" ");
+  var all=[].concat(patrons,ex,ap,past);
+  var nodes=all.map(function(p){var isPast=past.indexOf(p)>=0,pos=p.position||(p.role==="patron"?"Patron":"");
+    var n={"@type":"Person","@id":SITE+"#leader-"+p.id,"name":p.name,"jobTitle":pos,"memberOf":{"@id":SITE+"#organization"},
+      "description":p.name+(isPast?" served as ":" serves as ")+(pos||"a leader")+" of the "+ORG+(p.role!=="patron"&&p.year_label?" for the "+p.year_label+" administration":"")+"."};
+    if(!isPast)n.worksFor={"@id":SITE+"#organization"};
+    var u=safeUrl(p.photo_url);if(u)n.image={"@type":"ImageObject","url":u,"contentUrl":u,"caption":"Photo of "+p.name+(pos?", "+pos+" of NAMSA-PU":"")};
+    return n});
+  var ld={"@context":"https://schema.org","@graph":nodes.concat([{"@type":"Organization","@id":SITE+"#organization","member":nodes.map(function(n){return {"@id":n["@id"]}})}])};
+  var pres0=pres?esc(pres.name):"";
+  return {html:html,facts:facts,ld:ld,cur:cur,ex:ex,ap:ap,patrons:patrons,past:past,pastYears:pastYears,president:pres0,sentenceCount:ex.length+ap.length};
+};
+  var POS=["President","Vice President","Secretary","Women's Commissioner","Financial Controller","PRO","Organizer","Chief Justice","Head of Appointees","Appointee"],SITE="https://namsapu.com/",ORG="Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU)";
+  var h={apikey:"sb_publishable_EjnafkDDRlO4JYD3G1Q8nQ_QtfXRMez"};if("sb_publishable_EjnafkDDRlO4JYD3G1Q8nQ_QtfXRMez".indexOf("eyJ")===0)h.Authorization="Bearer "+"sb_publishable_EjnafkDDRlO4JYD3G1Q8nQ_QtfXRMez";
+  fetch("https://flairlkjrrojaigunqiq.supabase.co"+"/rest/v1/"+"namsa_portal_people"+"?select=*&order=sort_order.asc,created_at.asc",{headers:h})
+    .then(function(r){return r.ok?r.json():Promise.reject()})
+    .then(function(rows){
+      if(!rows||!rows.length)return;
+      var r=RL(rows,POS,SITE,ORG);
+      document.getElementById("leadMain").innerHTML=r.html;
+      var ld=document.getElementById("ldLeaders");if(ld)ld.textContent=JSON.stringify(r.ld);
+      if(r.cur)document.title="Current Executives of NAMSA-PU ("+r.cur+") | Nursing and Midwifery Students\u2019 Association, Pentecost University";
+    }).catch(function(){});
+})();
+</script>
+</body>
+</html>

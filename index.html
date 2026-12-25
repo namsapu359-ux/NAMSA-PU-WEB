@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{if(sessionStorage.getItem("namsa_admin_door")==="1")document.documentElement.classList.add("gated")}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10,8 +11,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.sheetjs.com https://js.paystack.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.paystack.co https://*.paystack.com; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0c3a66">
-<title>NAMSA-PU Official Website</title>
-<meta name="description" content="Welcome to the NAMSA-PU Official Website, the digital platform of the Nursing and Midwifery Students’ Association, Pentecost University. Here, students can report issues, complete forms, submit suggestions, meet association leaders, access communication channels, and explore all association services.">
+<title>NAMSA-PU Official Website | Nursing and Midwifery Students’ Association, Pentecost University</title>
+<meta name="description" content="Welcome to the NAMSA-PU Official Website, the digital platform of the Nursing and Midwifery Students’ Association, Pentecost University. Here, students can report issues, complete forms, submit suggestions, meet the current executives and appointees, access communication channels, and explore all association services.">
 <meta name="keywords" content="NAMSA-PU, NAMSA PU, NAMSA-PU Official Website, Pentecost University, Nursing and Midwifery Students’ Association, Nursing and Midwifery Students’ Association Pentecost University, namsapu.com">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="googlebot" content="index, follow, max-image-preview:large">
@@ -31,7 +32,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NAMSA-PU Official Website">
 <meta property="og:title" content="NAMSA-PU Official Website">
-<meta property="og:description" content="Welcome to the NAMSA-PU Official Website, the digital platform of the Nursing and Midwifery Students’ Association, Pentecost University. Here, students can report issues, complete forms, submit suggestions, meet association leaders, access communication channels, and explore all association services.">
+<meta property="og:description" content="Welcome to the NAMSA-PU Official Website, the digital platform of the Nursing and Midwifery Students’ Association, Pentecost University. Here, students can report issues, complete forms, submit suggestions, meet the current executives and appointees, access communication channels, and explore all association services.">
 <meta property="og:url" content="https://namsapu.com/">
 <meta property="og:image" content="https://namsapu.com/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -40,7 +41,7 @@
 <meta property="og:locale" content="en_GH">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NAMSA-PU Official Website">
-<meta name="twitter:description" content="Welcome to the NAMSA-PU Official Website, the digital platform of the Nursing and Midwifery Students’ Association, Pentecost University. Here, students can report issues, complete forms, submit suggestions, meet association leaders, access communication channels, and explore all association services.">
+<meta name="twitter:description" content="Welcome to the NAMSA-PU Official Website, the digital platform of the Nursing and Midwifery Students’ Association, Pentecost University. Here, students can report issues, complete forms, submit suggestions, meet the current executives and appointees, access communication channels, and explore all association services.">
 <meta name="twitter:image" content="https://namsapu.com/og-image.png">
 
 <!-- structured data for Google (Schema.org JSON-LD) -->
@@ -56,7 +57,7 @@
       "name": "NAMSA-PU Official Website",
       "alternateName": "NAMSA-PU",
       "url": "https://namsapu.com/",
-      "description": "Welcome to the NAMSA-PU Official Website, the digital platform of the Nursing and Midwifery Students’ Association, Pentecost University. Here, students can report issues, complete forms, submit suggestions, meet association leaders, access communication channels, and explore all association services.",
+      "description": "Welcome to the NAMSA-PU Official Website, the digital platform of the Nursing and Midwifery Students’ Association, Pentecost University. Here, students can report issues, complete forms, submit suggestions, meet the current executives and appointees, access communication channels, and explore all association services.",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://namsapu.com/#organization"
@@ -183,6 +184,7 @@ nav{display:flex;align-items:center;justify-content:space-between;height:70px}
 @media (prefers-reduced-motion:reduce){.greet{transition:none}}
 #adminGate{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:24px;background:var(--hero);color:#fff;overflow:auto;text-align:center}
 #adminGate[hidden]{display:none}
+html.gated #pageLogo,html.gated header,html.gated main,html.gated #contactSec,html.gated footer,html.gated #starbar{visibility:hidden}
 .gate-card{max-width:560px;width:100%}
 .gate-logo img{width:112px;height:112px;border-radius:50%;background:#fff;padding:4px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
 .gate-hello{margin:18px 0 6px;font-size:1.2rem;font-weight:700;color:#fde68a}
@@ -204,6 +206,7 @@ nav{display:flex;align-items:center;justify-content:space-between;height:70px}
 .ah-report{margin-top:14px;padding:12px 14px;border-radius:14px;background:#fff7e0;border-left:4px solid var(--gold);font-size:.93rem;line-height:1.5}
 .adm-hello.min .ah-body{display:none}
 @media (max-width:560px){.ah-top{flex-wrap:wrap}.ah-toggle{width:100%}}
+.locbox[hidden]{display:none}
 .gtx{margin:0 0 16px;max-width:600px}.gtx[hidden]{display:none}
 .gtx-chips{display:flex;flex-wrap:wrap;gap:8px}
 .gtx-chip{font:inherit;font-size:.92rem;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 14px;cursor:pointer;transition:background .2s}
@@ -344,6 +347,8 @@ footer h4{color:#fff;margin-bottom:12px}
 footer a{display:block;padding:3px 0;opacity:.88}footer a:hover{opacity:1;text-decoration:underline}
 .fl{height:56px;background:#fff;border-radius:14px;padding:4px;margin-bottom:14px}
 .copy{border-top:1px solid rgba(255,255,255,.16);margin-top:34px;padding-top:20px;text-align:center;font-size:.88rem}
+.copy .credit{display:inline-block;margin-top:6px;font-size:.74rem;line-height:1.5;opacity:.92}
+.copy .credit b{font-size:.84rem;color:#fff;letter-spacing:.2px}
 @media(max-width:700px){.fgrid{grid-template-columns:1fr}}
 
 /* 9. BUTTONS + FORMS */
@@ -564,6 +569,19 @@ textarea{resize:vertical;min-height:84px}
 .wnav{position:absolute;top:50%;z-index:300;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:1.6rem;line-height:1;cursor:pointer;box-shadow:var(--shadow);color:var(--deep)}
 .wnav.prev{left:8px}.wnav.next{right:8px}
 .wpill{position:absolute;z-index:400;left:0;top:0;pointer-events:none;background:var(--deep);color:#fff;font-weight:700;font-size:.78rem;padding:7px 14px;border-radius:999px;white-space:nowrap}
+@media(min-width:900px){
+  .wheelwrap{height:292px}
+  .wring{width:520px;height:520px;margin:-260px 0 0 -260px}
+  .wring .wtxt{font-size:40px}
+  .wi{width:152px;height:194px;margin:-97px 0 0 -76px}
+  .wi .card{padding:10px 10px 10px;border-radius:15px;box-shadow:0 12px 26px rgba(10,31,44,.2)}
+  .wi .card h3{font-size:.84rem;margin:7px 0 3px;line-height:1.25}
+  .wi .card p{font-size:.7rem;-webkit-line-clamp:3;line-height:1.35}
+  .wi .card .btn{padding:6px;font-size:.7rem;border-radius:9px}
+  .wi .ico{width:32px;height:32px;font-size:1.1rem}
+  .wi .badge,.wi .lock{font-size:.62rem}
+  .wnav{width:36px;height:36px;margin-top:-18px;font-size:1.3rem}
+}
 @media(max-width:520px){
   .wheelwrap{height:380px}
   .wi{width:190px;height:250px;margin:-125px 0 0 -95px}
@@ -746,20 +764,8 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
 </style>
 </head>
 <body>
-<div id="adminGate" role="dialog" aria-modal="true" aria-label="NAMSA-PU admin welcome" data-nosnippet hidden>
-  <div class="gate-card">
-    <div class="gate-logo" id="gateLogo"></div>
-    <div class="gate-hello" id="gateHello"></div>
-    <h1>Welcome to the admin page</h1>
-    <p>Welcome to NAMSA-PU, the official website and digital platform of the Nursing and Midwifery Students' Association, Pentecost University.</p>
-    <div class="gate-act"><button type="button" class="btn light" id="gateLogin">🔐 Log in as admin</button></div>
-    <p class="gate-note">🔒 Authorized administrators only. Signing in needs your password and a Google Authenticator code.</p>
-    <button type="button" class="gate-link" id="gateSite">Go to the public website</button>
-  </div>
-</div>
-<script>try{if(sessionStorage.getItem("namsa_admin_door")==="1"){document.getElementById("adminGate").hidden=false;document.body.style.overflow="hidden"}}catch(e){}</script>
 <div class="pagelogo" id="pageLogo" aria-hidden="true"></div>
-<noscript><div style="padding:18px 20px;font-family:system-ui,sans-serif;background:#fff;color:#0a1f2c;line-height:1.5"><h1 style="font-size:1.4rem;margin:0 0 8px">NAMSA-PU Official Website</h1><p style="margin:0">The official website of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU). Students can report issues, complete forms, submit suggestions, meet association leaders, access communication channels and explore all association services. Please turn on JavaScript to use the interactive features of this site.</p></div></noscript>
+<noscript><div style="padding:18px 20px;font-family:system-ui,sans-serif;background:#fff;color:#0a1f2c;line-height:1.5"><h1 style="font-size:1.4rem;margin:0 0 8px">NAMSA-PU Official Website</h1><p style="margin:0">The official website of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU). Students can report issues, complete forms, submit suggestions, meet the current executives and appointees, access communication channels and explore all association services. Please turn on JavaScript to use the interactive features of this site.</p></div></noscript>
 
 <header>
   <nav class="wrap">
@@ -926,10 +932,22 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <div id="contact"><h4>Contact us</h4><a href="mailto:namsapu359@gmail.com">✉ namsapu359@gmail.com</a><a href="tel:+233209684674">📞 0209684674</a><address style="font-style:normal;margin-top:8px;opacity:.92" data-edit="foot_address" data-label="Footer: address">📍 Pentecost University, PO Box 001, Accra, Ghana</address></div>
     
   </div>
-  <div class="wrap copy">© <span id="yr"></span> NAMSA-PU. All rights reserved.<br>This website was created and developed by <b>Anim Emmanuel</b> · <a href="tel:+233209684674" style="color:inherit">📞 0209684674</a></div>
+  <div class="wrap copy">© <span id="yr"></span> NAMSA-PU. All rights reserved.<br><span class="credit">This website was created and developed by NAMSA Vice President, <b>Anim Emmanuel</b>, 2026/27 academic year · <a href="tel:+233209684674" style="color:inherit">📞 0209684674</a></span></div>
 </footer>
 
 <!-- Admin panel -->
+<div id="adminGate" role="dialog" aria-modal="true" aria-label="NAMSA-PU admin welcome" data-nosnippet hidden>
+  <div class="gate-card">
+    <div class="gate-logo" id="gateLogo"></div>
+    <div class="gate-hello" id="gateHello"></div>
+    <h1>Welcome to the admin page</h1>
+    <p>Welcome to NAMSA-PU, the official website and digital platform of the Nursing and Midwifery Students' Association, Pentecost University.</p>
+    <div class="gate-act"><button type="button" class="btn light" id="gateLogin">🔐 Log in as admin</button></div>
+    <p class="gate-note">🔒 Authorized administrators only. Signing in needs your password and a Google Authenticator code.</p>
+    <button type="button" class="gate-link" id="gateSite">Go to the public website</button>
+  </div>
+</div>
+<script>try{if(sessionStorage.getItem("namsa_admin_door")==="1"){document.getElementById("adminGate").hidden=false;document.body.style.overflow="hidden"}}catch(e){}</script>
 <div id="admin" role="dialog" aria-label="Admin panel" data-nosnippet>
   <div class="adm-head">
     <div class="adm-bar">
@@ -1247,6 +1265,11 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     </div>
 
     <div class="atab" id="tab-security">
+      <div class="panel" id="locPanel">
+        <div class="adm-top"><div><h2>📍 Location</h2><p style="color:var(--muted)">Choose whether the website asks students for their location when they open a committee. Some committees use it, for example for attendance. Switch it off if you do not want any location asked or saved.</p></div></div>
+        <label class="chk"><input type="checkbox" id="locOn" checked> Ask students for their location</label>
+        <p class="hint" id="locState" style="margin-top:8px"></p>
+      </div>
       <div class="panel">
         <div class="adm-top"><div><h2>CENTRAL SECURITY &amp; CONNECTED PLATFORMS</h2><p style="color:var(--muted)">Every committee website signs students in through this portal. A committee shows <b>Securely Connected</b> only after the server has verified it. Step by step: 1) save the committee's website link in the Committees tab, 2) Configure integration, 3) put the credentials into that committee's Supabase project, 4) Test connection.</p></div></div>
         <div class="statrow" id="secSummary"></div>
@@ -1658,7 +1681,7 @@ async function load(){
     const ad1=await sb.from(CONFIG.ADVERTS).select("*").eq("active",true).order("created_at",{ascending:false});
     adverts=ad1.error?[]:ad1.data;
   }
-  applyTexts();applyTheme();applyGreeting();renderTextEditor();renderThemeEditor();render();renderPeople();renderAdmin();renderBrand();renderSlides();renderCampus();renderContacts();renderAdverts();renderArchives();renderAssoc();renderAssocAdmin();updateCount();if($("#storeO").classList.contains("show"))renderStoreView();
+  applyTexts();applyTheme();applyGreeting();renderTextEditor();renderThemeEditor();paintLocSwitch();render();renderPeople();renderAdmin();renderBrand();renderSlides();renderCampus();renderContacts();renderAdverts();renderArchives();renderAssoc();renderAssocAdmin();updateCount();if($("#storeO").classList.contains("show"))renderStoreView();
   loadLinks();
 }
 
@@ -1979,7 +2002,7 @@ function wheelSet(rows){
 const wDelta=i=>{let d=((i-W.pos)%W.slots+W.slots)%W.slots;if(d>W.slots/2)d-=W.slots;return d};
 function wLayout(){
   const n=W.slots;if(!n)return;
-  const mob=innerWidth<=520;W.R=mob?400:620;W.th=19;
+  const mob=innerWidth<=520;W.R=mob?400:innerWidth>=900?400:620;W.th=19;
   const R=W.R,th=W.th*Math.PI/180;
   for(let i=0;i<n;i++){
     const el=W.els[i],d=wDelta(i),ad=Math.abs(d);
@@ -2355,6 +2378,7 @@ function openViewer(c,u){
   curViewC=c;
   $("#vTitle").textContent=c.name;$("#vLoad").style.display="block";
   $("#vFrame").onload=()=>{$("#vLoad").style.display="none";locPush();attPush()};
+  $("#vFrame").setAttribute("allow",locOn()?"fullscreen; geolocation":"fullscreen");   /* location switched off: the committee page cannot ask either */
   $("#vFrame").src=u;$("#viewer").classList.add("show");document.body.style.overflow="hidden";
   location.hash="viewer";
 }
@@ -3694,13 +3718,13 @@ function adminHello(){const h=new Date().getHours();return h>=4&&h<6?["Good morn
 function showGate(){
   const g=$("#adminGate");if(!g)return;
   if(!window.__origTitle)window.__origTitle=document.title;
-  g.hidden=false;document.body.style.overflow="hidden";document.title="NAMSA-PU Admin";paintGate();
+  g.hidden=false;document.documentElement.classList.add("gated");document.body.style.overflow="hidden";document.title="NAMSA-PU Admin";paintGate();
   setTimeout(()=>{const b=$("#gateLogin");if(b&&!$("#loginO").classList.contains("show"))b.focus({preventScroll:true})},60);
 }
 function hideGate(leave){
   const g=$("#adminGate");if(!g)return;
   if(leave){window.__gateWanted=false;try{sessionStorage.removeItem("namsa_admin_door")}catch{}}
-  g.hidden=true;if(window.__origTitle)document.title=window.__origTitle;
+  g.hidden=true;document.documentElement.classList.remove("gated");if(window.__origTitle)document.title=window.__origTitle;
   if(!$("#admin").classList.contains("show")&&!$("#viewer").classList.contains("show"))document.body.style.overflow="";
 }
 function paintGate(){
@@ -3844,6 +3868,25 @@ $("#asAdmList").addEventListener("click",async e=>{
     assocPhotos(a).forEach(dropFile);toast("Activity deleted");load();
   }
 });
+
+/* ---- location switch (Security tab): "ask_location" is 1 (ask) or 0 (never ask) ---- */
+function locOn(){return settings.ask_location!=="0"}
+function paintLocSwitch(){
+  const c=$("#locOn");if(!c)return;
+  c.checked=locOn();
+  $("#locState").textContent=locOn()
+    ?"Location asking is ON. Students are asked when they open a committee that needs it."
+    :"Location asking is OFF. The website does not ask for location, committee pages cannot ask either, and nothing is saved.";
+}
+$("#locOn").onchange=async()=>{
+  const want=$("#locOn").checked;
+  if(!sb){paintLocSwitch();return toast("Connect Supabase first")}
+  const {error}=await sb.from(CONFIG.SETTINGS).upsert([{key:"ask_location",value:want?"1":"0"}]);
+  if(error){paintLocSwitch();return toast("Could not save: "+error.message+(/policy|permission|denied/i.test(error.message)?". Run namsa-location-setting.sql in Supabase first.":""))}
+  settings.ask_location=want?"1":"0";paintLocSwitch();
+  const lb=$("#locBox");if(lb)lb.hidden=!want;
+  toast(want?"The website will ask for location":"The website will not ask for location");
+};
 
 /* ---- scroll reveal ---- */
 (function(){
@@ -4022,16 +4065,17 @@ async function locPerm(){
 }
 function locSaveStatus(status){
   LOC.status=status;
-  if(!stuToken||!configured)return;
+  if(!stuToken||!configured||!locOn())return;
   fetch(CONFIG.SUPABASE_URL+"/rest/v1/rpc/namsa_save_location_status",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+stuToken},body:JSON.stringify({p_status:status,p_platform:locPlatform()})}).catch(()=>{});
 }
 function locSavePoint(pos,committeeId){
-  if(!stuToken||!configured)return;
+  if(!stuToken||!configured||!locOn())return;
   fetch(CONFIG.SUPABASE_URL+"/rest/v1/rpc/namsa_save_location",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+stuToken},body:JSON.stringify({p_lat:pos.lat,p_lng:pos.lng,p_accuracy:pos.accuracy,p_committee_id:committeeId==null?null:String(committeeId),p_platform:locPlatform()})}).catch(()=>{});
 }
 /* one safe wrapper around navigator.geolocation.getCurrentPosition */
 function locGet(committeeId){window.__busy(1);return locGetRaw(committeeId).finally(()=>window.__busy(-1))}
 function locGetRaw(committeeId){
+  if(!locOn())return Promise.resolve({ok:false,reason:"off"});
   return new Promise(resolve=>{
     if(LOC.pos&&Date.now()-LOC.at<300000)return resolve({ok:true,pos:LOC.pos});          /* reuse a recent position */
     if(!window.isSecureContext)return resolve({ok:false,reason:"insecure"});              /* geolocation needs https:// */
@@ -4070,6 +4114,8 @@ function locPaint(status,note){
 }
 /* when the pop-up opens: never ask. Only read the current state (and read silently if already granted). */
 async function locUi(){
+  const lb=$("#locBox");if(lb)lb.hidden=!locOn();
+  if(!locOn())return;
   if(!window.isSecureContext)return locPaint("insecure");
   const st=await locPerm();
   if(st==="granted"){locPaint("granted","Checking your location…");const r=await locGet(cfmC&&cfmC.id);return locPaint(r.ok?"granted":r.reason)}
@@ -4083,6 +4129,7 @@ async function locUi(){
 }
 /* make sure the student has been asked for location before the committee opens (never blocks: if they say no, the committee still opens and shows its own help) */
 async function locEnsure(c){
+  if(!locOn())return;
   if(!window.isSecureContext||!navigator.geolocation)return;
   const st=await locPerm();
   if(st==="denied"){locPaint("denied");return}
@@ -4099,6 +4146,7 @@ $("#locBtn").onclick=async()=>{
 };
 /* message the committee page receives */
 async function locForCommittee(){
+  if(!locOn())return{type:"namsa-location",status:"off"};
   const st=await locPerm();
   if(st==="granted"&&!LOC.pos)await locGet(cfmC&&cfmC.id);
   if(LOC.pos&&Date.now()-LOC.at<600000)return{type:"namsa-location",status:"granted",lat:LOC.pos.lat,lng:LOC.pos.lng,accuracy:LOC.pos.accuracy,ts:LOC.pos.ts};
