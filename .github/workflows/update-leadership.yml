@@ -1,0 +1,23 @@
+name: Update leadership pages for Google
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build leadership names into the pages
+        run: node scripts/build-leadership.mjs
+      - name: Save changes
+        run: |
+          git config user.name "namsa-leadership-bot"
+          git config user.email "namsa-leadership-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update leadership names for search engines" && git push; fi
