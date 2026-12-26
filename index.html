@@ -1194,6 +1194,12 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     </div>
 
     <div class="atab" id="tab-dues">
+      <div class="panel" id="pinPanel">
+        <div class="adm-top"><div><h2>🔐 Student sign-in codes</h2><p style="color:var(--muted)">Every student creates a personal 4-digit code once, after paying dues, and types it at every sign-in. If a student forgets it, reset it here. They will create a new one at their next sign-in.</p></div></div>
+        <label for="pinStu">Student ID (index number)</label><input type="text" id="pinStu" maxlength="40" autocomplete="off" placeholder="e.g. PU/2023/001">
+        <div class="row"><button class="btn alt" id="pinChk" type="button">Check</button><button class="btn red" id="pinRst" type="button">Reset code</button></div>
+        <p class="hint" id="pinInfo" style="margin-top:8px"></p>
+      </div>
       <div class="npbanner" hidden></div>
       <div class="panel">
         <div class="adm-top"><div><h2>Dues payment settings</h2><p style="color:var(--muted)">Shown to students who have not paid enough to open a locked committee.</p></div></div>
@@ -1432,6 +1438,13 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <label for="stuId">Student ID (index number)</label>
     <input type="text" id="stuId" maxlength="40" autocomplete="off" placeholder="e.g. PU/2023/001">
     <div class="idnote"><b>Important:</b> use your own student ID. It must match your name, because it is used to identify you when you submit an issue.</div>
+    <div id="pinBox" hidden>
+      <p class="hint" id="pinMsg" style="margin:10px 0 4px"></p>
+      <label for="pinCode" id="pinLbl">Your 4-digit code</label>
+      <input type="password" id="pinCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
+      <div id="pinConfirmWrap" hidden><label for="pinCode2">Type it again</label><input type="password" id="pinCode2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••"></div>
+      <button type="button" class="gate-link" id="pinForgot" style="color:var(--teal)">I forgot my code</button>
+    </div>
     <div class="bad" id="stuBad" hidden></div>
     <div class="err" id="stuErr"></div>
     <p class="hint" style="margin:8px 0 0">Already paid but cannot sign in? <a href="#" id="stuClaim">Verify my payment</a></p>
@@ -2870,7 +2883,7 @@ async function sso(path,body){
 
 const stuErr=m=>{$("#stuErr").textContent=m||""};
 function openStudentModal(c){
-  pendingC=c||null;stuErr("");$("#stuBad").hidden=true;$("#stuId").value="";
+  pendingC=c||null;pinReset();stuErr("");$("#stuBad").hidden=true;$("#stuId").value="";
   open("#stuO");setTimeout(()=>$("#stuId").focus(),50);
 }
 $("#navStu").onclick=()=>{if(!stu)openStudentModal()};
@@ -2888,12 +2901,14 @@ function startStudent(session,student){
   }catch{}
 })();
 $("#stuGo").onclick=async()=>{
+  if(pinCtx)return pinSubmit();
   const id=normIdx($("#stuId").value);
   $("#stuBad").hidden=true;
   if(!id)return stuErr("Enter your student ID.");
   if(!sb)return stuErr("The portal is not connected to Supabase.");
   stuErr("Checking…");
   const r=await sso("/student-login",{student_id:id});
+  if(pinStep(r,"/student-login",{student_id:id},"login"))return;
   if(r.ok&&r.session){
     stuErr("");startStudent(r.session,r.student);close();
     toast("Signed in as "+(stu.name||stu.label));
@@ -3031,6 +3046,7 @@ async function finishPay(ref,n=0,silent=false){
   lastPayRef=ref;
   if(!silent){$("#payRetry").hidden=true;$("#payErr").textContent=n?"Still confirming your payment… ("+n+")":"Confirming your payment…"}
   const r=await sso("/pay/verify",{reference:ref});
+  if(pinStep(r,"/pay/verify",{reference:ref},"pay"))return true;
   if(r.ok&&(r.items_only||r.shirt_only)){clearPayRef();close();toast("Purchase received. Thank you! A receipt is on its way to your email.");return true}
   if(r.ok&&r.session){
     clearPayRef();
@@ -3093,6 +3109,7 @@ $("#clGo").onclick=async()=>{
   if(!id)return err("Enter your student ID.");
   err("Checking your payment with Paystack…");
   const r=await sso("/pay/claim",{student_id:idLabel,name,reference:ref,...cv});
+  if(pinStep(r,"/pay/claim",{student_id:idLabel,name,reference:ref,...cv},"pay"))return;
   if(r.ok&&r.session){
     startStudent(r.session,r.student);close();
     toast("Payment confirmed. Welcome, "+(stu.name||stu.label));
@@ -4058,6 +4075,71 @@ function ctPerm(){
   ph.disabled=!su;ph.placeholder=su?"0200000000":"Only the Super admin can change phone numbers";
   const n=$("#ctNote");if(n)n.textContent=su?"Only the Super admin can add or change phone numbers. The website developer\u2019s number in the footer is fixed and cannot be changed here.":"Phone numbers can only be added or changed by the Super admin. You can still change names and emails.";
 }
+
+/* ---- personal 4-digit code: created once after dues are paid, asked at every sign-in so nobody can use another student's ID ---- */
+let pinCtx=null;
+const pinOk=v=>/^[0-9]{4}$/.test(v);
+function pinReset(){
+  pinCtx=null;const b=$("#pinBox");if(b)b.hidden=true;
+  $("#stuId").disabled=false;$("#pinCode").value="";$("#pinCode2").value="";$("#stuGo").textContent="Sign in";
+}
+function pinStep(r,path,body,src){
+  const why=r&&r.reason;
+  if(!["pin_create","pin_needed","pin_wrong","pin_locked","pin_invalid","pin_weak","pin_exists"].includes(why))return false;
+  const create=why==="pin_create"||why==="pin_weak"||(why==="pin_invalid"&&pinCtx&&pinCtx.mode==="create");
+  pinCtx={path,body:{...body},mode:create?"create":"enter",src:src||(pinCtx&&pinCtx.src)||"login"};
+  const paid=pinCtx.src==="pay"?"Your payment was received. ":"";
+  let msg,bad="";
+  if(create)msg=paid+"Create your personal 4-digit code. You do this only once. You will type it every time you sign in, so nobody else can use your student ID. Keep it private.";
+  else if(r.returning||why==="pin_exists")msg=paid+"You already have a personal code from before, so there is no need to create a new one. Type your 4-digit code to continue.";
+  else msg=paid+"Type your personal 4-digit code.";
+  if(why==="pin_wrong"){const n=Number(r.left);bad="That is not the right code."+(isFinite(n)?" "+n+(n===1?" try":" tries")+" left before it locks for a while.":"")}
+  if(why==="pin_locked")bad="Too many wrong tries. Please wait "+(Number(r.minutes)||15)+" minutes and try again, or ask the NAMSA Finance officer to reset your code.";
+  if(why==="pin_weak")bad="That code is too easy to guess (like 1111 or 1234). Choose a different 4 digits.";
+  if(why==="pin_invalid")bad="Use exactly 4 digits (numbers only).";
+  close();open("#stuO");
+  $("#stuId").value=body.student_id||$("#stuId").value;$("#stuId").disabled=true;$("#stuBad").hidden=true;
+  $("#pinMsg").textContent=msg;$("#pinLbl").textContent=create?"Create your 4-digit code":"Your 4-digit code";
+  $("#pinConfirmWrap").hidden=!create;$("#pinCode").value="";$("#pinCode2").value="";
+  $("#pinBox").hidden=false;$("#stuGo").textContent="Continue";stuErr(bad);
+  setTimeout(()=>$("#pinCode").focus(),60);
+  return true;
+}
+async function pinSubmit(){
+  const c=$("#pinCode").value.trim(),c2=$("#pinCode2").value.trim();
+  if(!pinOk(c))return stuErr("Type exactly 4 digits.");
+  if(pinCtx.mode==="create"&&c!==c2)return stuErr("The two codes are not the same. Type them again.");
+  stuErr("Checking…");
+  const {path,body,src}=pinCtx;
+  const r=await sso(path,{...body,pin:c});
+  if(r.ok&&r.session){
+    pinReset();stuErr("");startStudent(r.session,r.student);close();
+    toast((src==="pay"?"Payment received. ":"")+"Signed in as "+(stu.name||stu.label));
+    const cc=pendingC;pendingC=null;if(cc)openCommittee(cc);return;
+  }
+  if(pinStep(r,path,body,src))return;
+  stuErr(r.error||"Could not sign in. Please try again.");
+}
+$("#pinCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("#stuGo").click()});
+$("#pinCode2").addEventListener("keydown",e=>{if(e.key==="Enter")$("#stuGo").click()});
+$("#pinForgot").onclick=()=>stuErr("Forgot your code? Ask the NAMSA Finance officer to reset it. Bring your student ID. You will then create a new one.");
+$("#stuO").addEventListener("click",e=>{if(e.target.closest("[data-close]"))pinReset()});
+/* admin (Finance and Super admin): check or reset a student's code */
+$("#pinChk").onclick=async()=>{
+  const id=normIdx($("#pinStu").value),out=$("#pinInfo");if(!id)return toast("Type the student ID");
+  out.textContent="Checking…";
+  const {data,error}=await sb.rpc("namsa_admin_pin_status",{p_student_id:id});
+  if(error){out.textContent="Could not check: "+error.message+(/function|schema cache/i.test(error.message)?" Run namsa-student-pins.sql in Supabase first.":"");return}
+  out.textContent=data&&data.has_pin?"This student has a code (created "+fmtDate(data.created_at)+")"+(data.locked?". It is locked for now because of wrong tries.":"."):"This student has no code yet. They will create one the next time they sign in.";
+};
+$("#pinRst").onclick=async()=>{
+  const id=normIdx($("#pinStu").value),out=$("#pinInfo");if(!id)return toast("Type the student ID");
+  if(!confirm("Reset the personal code of "+id+"? They will create a new one the next time they sign in."))return;
+  const {data,error}=await sb.rpc("namsa_admin_pin_reset",{p_student_id:id});
+  if(error){out.textContent="Could not reset: "+error.message;return}
+  out.textContent=data&&data.deleted?"The code was reset. The student will create a new one at the next sign-in.":"This student had no code, so there is nothing to reset.";
+  toast("Done");
+};
 
 /* ---- scroll reveal ---- */
 (function(){
