@@ -1195,7 +1195,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
 
     <div class="atab" id="tab-dues">
       <div class="panel" id="pinPanel">
-        <div class="adm-top"><div><h2>🔐 Student sign-in codes</h2><p style="color:var(--muted)">Every student creates a personal 4-digit code once, after paying dues, and types it at every sign-in. If a student forgets it, reset it here. They will create a new one at their next sign-in.</p></div></div>
+        <div class="adm-top"><div><h2>🔐 Student secret codes</h2><p style="color:var(--muted)">Every student has one secret 4-digit code, created once and kept for good. They type it at every sign-in. Students added from a list or from Paystack create it the first time they sign in. If a student forgets it, reset it here, and they will create a new one at their next sign-in.</p></div></div>
         <label for="pinStu">Student ID (index number)</label><input type="text" id="pinStu" maxlength="40" autocomplete="off" placeholder="e.g. PU/2023/001">
         <div class="row"><button class="btn alt" id="pinChk" type="button">Check</button><button class="btn red" id="pinRst" type="button">Reset code</button></div>
         <p class="hint" id="pinInfo" style="margin-top:8px"></p>
@@ -1284,6 +1284,15 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
             <select id="mBook" aria-label="Green book" style="min-width:170px"><option value="no">Green book: not bought</option><option value="yes">Green book: bought</option></select>
             <select id="mSize" aria-label="T-shirt size" style="min-width:140px"><option value="">T-shirt size</option><option>Small</option><option>Medium</option><option>Large</option><option>XL</option><option>2XL</option><option>3XL</option></select>
             <button class="btn" id="mAdd">Add student</button>
+          </div>
+          <div style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--mint)">
+            <b>🔐 Secret code for this student</b>
+            <div class="hint" style="margin:4px 0 8px">The student chooses a 4-digit secret code and types it here themselves. It is saved for good and they use it at every sign-in. Do not write it down or keep it. With several students at once, each one creates their own code at their first sign-in.</div>
+            <div class="lrow">
+              <input type="password" id="mPin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Secret code (4 digits)" aria-label="Secret code" style="min-width:170px">
+              <input type="password" id="mPin2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Type it again" aria-label="Secret code again" style="min-width:150px">
+            </div>
+            <label class="chk" style="margin-top:8px"><input type="checkbox" id="mPinLater"> The student is not here. They will create it when they first sign in.</label>
           </div>
         </div>
         <div class="item">
@@ -1440,10 +1449,10 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <div class="idnote"><b>Important:</b> use your own student ID. It must match your name, because it is used to identify you when you submit an issue.</div>
     <div id="pinBox" hidden>
       <p class="hint" id="pinMsg" style="margin:10px 0 4px"></p>
-      <label for="pinCode" id="pinLbl">Your 4-digit code</label>
+      <label for="pinCode" id="pinLbl">Your secret code (4 digits)</label>
       <input type="password" id="pinCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
       <div id="pinConfirmWrap" hidden><label for="pinCode2">Type it again</label><input type="password" id="pinCode2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••"></div>
-      <button type="button" class="gate-link" id="pinForgot" style="color:var(--teal)">I forgot my code</button>
+      <button type="button" class="gate-link" id="pinForgot" style="color:var(--teal)">I forgot my secret code</button>
     </div>
     <div class="bad" id="stuBad" hidden></div>
     <div class="err" id="stuErr"></div>
@@ -3403,13 +3412,30 @@ $("#mAdd").onclick=async()=>{
   const cv=classVals("ma");
   if($("#mShirt").value==="yes"&&(!$("#mSize").value||!$("#mStyle").value||!$("#mColor").value))return toast("Choose the T-shirt style, colour and size.");
   if(!classOk(cv))return toast("Choose the year batch, intake, program, program type and level first.");
+  /* the secret code: one student at a time, checked BEFORE anything is saved */
+  const wantPin=ids.length===1&&!$("#mPinLater").checked;let pin="";
+  if(wantPin){
+    pin=$("#mPin").value.trim();
+    if(!/^[0-9]{4}$/.test(pin))return toast("Type the student's secret code: exactly 4 digits. Or tick the box if the student will create it later.");
+    if(pin!==$("#mPin2").value.trim())return toast("The two secret codes are not the same.");
+    if(/^(\d)\1{3}$/.test(pin)||["1234","4321","0123","3210","2345","5432","1212","2580","0852"].includes(pin))return toast("That secret code is too easy to guess. Ask the student to choose another.");
+  }
   const name=ids.length===1?$("#mName").value.trim():"";
   const rows=ids.map(k=>name?{index_number:k,student_name:name,amount_paid:amt,...cv}:{index_number:k,amount_paid:amt,...cv});
   const {error}=await sb.from(CONFIG.DUES).upsert(rows);
   if(error)return toast("Failed: "+error.message);
+  let pinNote="";
+  if(wantPin){
+    const pr=await sb.rpc("namsa_admin_pin_set",{p_student_id:ids[0],p_pin:pin});
+    if(pr.error)pinNote=" The secret code was not saved ("+pr.error.message+(/function|schema cache/i.test(pr.error.message)?" Run namsa-student-pins.sql in Supabase first":"")+"). The student will create it at their first sign-in.";
+    else if(pr.data&&pr.data.ok)pinNote=" Secret code saved.";
+    else if(pr.data&&pr.data.reason==="pin_exists")pinNote=" This student already had a secret code, so the old one was kept.";
+    else pinNote=" The secret code was not accepted ("+((pr.data&&pr.data.reason)||"unknown")+"). The student will create it at their first sign-in.";
+  }
+  $("#mPin").value="";$("#mPin2").value="";$("#mPinLater").checked=false;
   const bErr=await saveBooks(ids.map(k=>[k,name]),$("#mBook").value==="yes")||await saveExtra("cap",ids.map(k=>[k,name]),$("#mCap").value==="yes",capPrice())||await saveExtra("tote",ids.map(k=>[k,name]),$("#mTote").value==="yes",totePrice());
   const sErr=await saveShirts(ids.map(k=>[k,name,$("#mSize").value,$("#mStyle").value,$("#mColor").value]),$("#mShirt").value==="yes",cv.level);
-  toast(ids.length+(ids.length>1?" students":" student")+" saved with "+cedi(amt)+($("#mShirt").value==="yes"?", T-shirt paid":"")+($("#mBook").value==="yes"?", green book bought":"")+(sErr?" (T-shirt not saved: "+sErr+")":"")+(bErr?" (green book not saved: "+bErr+")":""));
+  toast(ids.length+(ids.length>1?" students":" student")+" saved with "+cedi(amt)+($("#mShirt").value==="yes"?", T-shirt paid":"")+($("#mBook").value==="yes"?", green book bought":"")+(sErr?" (T-shirt not saved: "+sErr+")":"")+(bErr?" (green book not saved: "+bErr+")":"")+pinNote);
   $("#mIdx").value="";$("#mName").value="";$("#mAmt").value="";$("#mShirt").value="no";$("#mBook").value="no";$("#mCap").value="no";$("#mTote").value="no";$("#mSize").value="";$("#mStyle").value="";$("#mColor").value="";refreshDues();
 };
 $("#duesQb").onclick=async()=>{
@@ -4090,16 +4116,16 @@ function pinStep(r,path,body,src){
   pinCtx={path,body:{...body},mode:create?"create":"enter",src:src||(pinCtx&&pinCtx.src)||"login"};
   const paid=pinCtx.src==="pay"?"Your payment was received. ":"";
   let msg,bad="";
-  if(create)msg=paid+"Create your personal 4-digit code. You do this only once. You will type it every time you sign in, so nobody else can use your student ID. Keep it private.";
-  else if(r.returning||why==="pin_exists")msg=paid+"You already have a personal code from before, so there is no need to create a new one. Type your 4-digit code to continue.";
-  else msg=paid+"Type your personal 4-digit code.";
-  if(why==="pin_wrong"){const n=Number(r.left);bad="That is not the right code."+(isFinite(n)?" "+n+(n===1?" try":" tries")+" left before it locks for a while.":"")}
-  if(why==="pin_locked")bad="Too many wrong tries. Please wait "+(Number(r.minutes)||15)+" minutes and try again, or ask the NAMSA Finance officer to reset your code.";
-  if(why==="pin_weak")bad="That code is too easy to guess (like 1111 or 1234). Choose a different 4 digits.";
+  if(create)msg=paid+"Before you enter, create your secret code (4 digits). "+(pinCtx.src==="pay"?"":"Your name is already on the list. ")+"You do this only once and it is saved for good. You will type it every time you sign in, so nobody else can use your student ID. Keep it private.";
+  else if(r.returning||why==="pin_exists")msg=paid+"You already have a secret code from before, so there is no need to create a new one. Type your 4-digit secret code to continue.";
+  else msg=paid+"Type your secret code (4 digits).";
+  if(why==="pin_wrong"){const n=Number(r.left);bad="That is not the right secret code."+(isFinite(n)?" "+n+(n===1?" try":" tries")+" left before it locks for a while.":"")}
+  if(why==="pin_locked")bad="Too many wrong tries. Please wait "+(Number(r.minutes)||15)+" minutes and try again, or ask the NAMSA Finance officer to reset your secret code.";
+  if(why==="pin_weak")bad="That secret code is too easy to guess (like 1111 or 1234). Choose a different 4 digits.";
   if(why==="pin_invalid")bad="Use exactly 4 digits (numbers only).";
   close();open("#stuO");
   $("#stuId").value=body.student_id||$("#stuId").value;$("#stuId").disabled=true;$("#stuBad").hidden=true;
-  $("#pinMsg").textContent=msg;$("#pinLbl").textContent=create?"Create your 4-digit code":"Your 4-digit code";
+  $("#pinMsg").textContent=msg;$("#pinLbl").textContent=create?"Create your secret code (4 digits)":"Your secret code (4 digits)";
   $("#pinConfirmWrap").hidden=!create;$("#pinCode").value="";$("#pinCode2").value="";
   $("#pinBox").hidden=false;$("#stuGo").textContent="Continue";stuErr(bad);
   setTimeout(()=>$("#pinCode").focus(),60);
@@ -4108,7 +4134,7 @@ function pinStep(r,path,body,src){
 async function pinSubmit(){
   const c=$("#pinCode").value.trim(),c2=$("#pinCode2").value.trim();
   if(!pinOk(c))return stuErr("Type exactly 4 digits.");
-  if(pinCtx.mode==="create"&&c!==c2)return stuErr("The two codes are not the same. Type them again.");
+  if(pinCtx.mode==="create"&&c!==c2)return stuErr("The two secret codes are not the same. Type them again.");
   stuErr("Checking…");
   const {path,body,src}=pinCtx;
   const r=await sso(path,{...body,pin:c});
@@ -4122,7 +4148,7 @@ async function pinSubmit(){
 }
 $("#pinCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("#stuGo").click()});
 $("#pinCode2").addEventListener("keydown",e=>{if(e.key==="Enter")$("#stuGo").click()});
-$("#pinForgot").onclick=()=>stuErr("Forgot your code? Ask the NAMSA Finance officer to reset it. Bring your student ID. You will then create a new one.");
+$("#pinForgot").onclick=()=>stuErr("Forgot your secret code? Ask the NAMSA Finance officer to reset it. Bring your student ID. You will then create a new one.");
 $("#stuO").addEventListener("click",e=>{if(e.target.closest("[data-close]"))pinReset()});
 /* admin (Finance and Super admin): check or reset a student's code */
 $("#pinChk").onclick=async()=>{
@@ -4130,14 +4156,14 @@ $("#pinChk").onclick=async()=>{
   out.textContent="Checking…";
   const {data,error}=await sb.rpc("namsa_admin_pin_status",{p_student_id:id});
   if(error){out.textContent="Could not check: "+error.message+(/function|schema cache/i.test(error.message)?" Run namsa-student-pins.sql in Supabase first.":"");return}
-  out.textContent=data&&data.has_pin?"This student has a code (created "+fmtDate(data.created_at)+")"+(data.locked?". It is locked for now because of wrong tries.":"."):"This student has no code yet. They will create one the next time they sign in.";
+  out.textContent=data&&data.has_pin?"This student has a secret code (created "+fmtDate(data.created_at)+")"+(data.locked?". It is locked for now because of wrong tries.":"."):"This student has no secret code yet. They will create one the next time they sign in.";
 };
 $("#pinRst").onclick=async()=>{
   const id=normIdx($("#pinStu").value),out=$("#pinInfo");if(!id)return toast("Type the student ID");
-  if(!confirm("Reset the personal code of "+id+"? They will create a new one the next time they sign in."))return;
+  if(!confirm("Reset the secret code of "+id+"? They will create a new one the next time they sign in."))return;
   const {data,error}=await sb.rpc("namsa_admin_pin_reset",{p_student_id:id});
   if(error){out.textContent="Could not reset: "+error.message;return}
-  out.textContent=data&&data.deleted?"The code was reset. The student will create a new one at the next sign-in.":"This student had no code, so there is nothing to reset.";
+  out.textContent=data&&data.deleted?"The secret code was reset. The student will create a new one at the next sign-in.":"This student had no secret code, so there is nothing to reset.";
   toast("Done");
 };
 
