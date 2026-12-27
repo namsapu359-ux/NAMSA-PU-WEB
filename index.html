@@ -1208,6 +1208,9 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
         <label for="pinStu">Student ID (index number)</label><input type="text" id="pinStu" maxlength="40" autocomplete="off" placeholder="e.g. PU/2023/001">
         <div class="row"><button class="btn alt" id="pinChk" type="button">Check</button><button class="btn red" id="pinRst" type="button">Reset code</button></div>
         <p class="hint" id="pinInfo" style="margin-top:8px"></p>
+        <label class="chk" style="margin-top:14px"><input type="checkbox" id="pinReq" checked> Students must type their secret code to open a committee</label>
+        <div class="row"><button class="btn alt" id="pinTest" type="button">Check that the secret code system is installed</button></div>
+        <p class="hint" id="pinTestOut" style="margin-top:8px"></p>
       </div>
       <div class="npbanner" hidden></div>
       <div class="panel">
@@ -1556,10 +1559,12 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <p style="font-weight:800;font-size:1.1rem" id="cfmWho"></p>
     <div id="cfmPin" hidden style="margin:6px 0 10px">
       <p class="hint" id="cfmPinMsg" style="margin:0 0 6px"></p>
-      <label for="cfmCode" id="cfmCodeLbl" style="margin-top:0">Your secret code (4 digits)</label>
-      <input type="password" id="cfmCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
-      <div id="cfmCode2Wrap" hidden><label for="cfmCode2">Type it again</label><input type="password" id="cfmCode2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••"></div>
-      <button type="button" class="gate-link" id="cfmForgot" style="color:var(--teal);padding-left:0">I forgot my secret code</button>
+      <div id="cfmPinIn">
+        <label for="cfmCode" id="cfmCodeLbl" style="margin-top:0">Your secret code (4 digits)</label>
+        <input type="password" id="cfmCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
+        <div id="cfmCode2Wrap" hidden><label for="cfmCode2">Type it again</label><input type="password" id="cfmCode2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••"></div>
+        <button type="button" class="gate-link" id="cfmForgot" style="color:var(--teal);padding-left:0">I forgot my secret code</button>
+      </div>
     </div>
     <div class="idnote"><b>Important:</b> this is your verified student identity. It is sent securely to the committee and used for everything you submit. It cannot be changed here. If it is not you, sign out and sign in with your own student ID.</div>
     <div class="locbox" id="locBox">
@@ -1756,7 +1761,7 @@ async function load(){
     const ad1=await sb.from(CONFIG.ADVERTS).select("*").eq("active",true).order("created_at",{ascending:false});
     adverts=ad1.error?[]:ad1.data;
   }
-  applyTexts();applyTheme();applyGreeting();renderTextEditor();renderThemeEditor();paintLocSwitch();renderSpecialDays();render();renderPeople();renderAdmin();renderBrand();renderSlides();renderCampus();renderContacts();renderAdverts();renderArchives();renderAssoc();renderAssocAdmin();updateCount();if($("#storeO").classList.contains("show"))renderStoreView();
+  applyTexts();applyTheme();applyGreeting();renderTextEditor();renderThemeEditor();paintLocSwitch();paintPinReq();renderSpecialDays();render();renderPeople();renderAdmin();renderBrand();renderSlides();renderCampus();renderContacts();renderAdverts();renderArchives();renderAssoc();renderAssocAdmin();updateCount();if($("#storeO").classList.contains("show"))renderStoreView();
   loadLinks();
 }
 
@@ -3154,15 +3159,17 @@ $("#cfmGo").onclick=async()=>{
   const c=cfmC;if(!c)return;
   $("#cfmErr").textContent="Verifying…";$("#cfmBad").hidden=true;
   await cfmPin.promise;
+  if(cfmPin.blocked){$("#cfmErr").textContent="The secret code check is not working right now. Please try again in a few minutes, or tell a NAMSA executive.";return}
   if(cfmPin.ready){
     const code=$("#cfmCode").value.trim();
     if(!/^[0-9]{4}$/.test(code)){$("#cfmErr").textContent="Type your 4-digit secret code.";return}
     if(cfmPin.mode==="create"&&code!==$("#cfmCode2").value.trim()){$("#cfmErr").textContent="The two secret codes are not the same. Type them again.";return}
     $("#cfmErr").textContent="Checking your secret code…";
-    const pr=await stuRpc(cfmPin.mode==="create"?"namsa_my_pin_set":"namsa_my_pin_check",{p_pin:code}),d=pr.data||{};
+    const pr=await sb.rpc(cfmPin.mode==="create"?"namsa_student_pin_create":"namsa_student_pin_check",{p_student_id:stuSid(),p_pin:code}),d=pr.data||{};
     if(pr.error){$("#cfmErr").textContent="Could not check the secret code. Please try again.";return}
     if(!d.ok){
       if(d.reason==="signin"){close();await doSignOut("Please sign in again");openStudentModal(c);return}
+      if(d.reason==="dues"){$("#cfmErr").textContent="Pay your NAMSA dues first. After that you can create your secret code.";return}
       if(d.reason==="pin_weak"||d.reason==="pin_invalid"){$("#cfmErr").textContent=d.reason==="pin_weak"?"That secret code is too easy to guess (like 1111 or 1234). Choose a different 4 digits.":"Use exactly 4 digits (numbers only).";return}
       if(d.reason==="pin_exists"||d.reason==="pin_create"){await cfmPinPrep();$("#cfmErr").textContent="Please type your secret code again.";return}
       /* wrong or locked: back to the main page */
@@ -3892,7 +3899,7 @@ function adminTips(role){
 function paintHello(){
   const el=$("#admHello");if(!el)return;
   const [g,e]=adminHello(),role=String(ROLE_NAME[myRole]||myRole).replace(/\s*\(.*\)/,""),t=adminTips(myRole);
-  $("#ahEmoji").textContent=e;$("#ahTitle").textContent=g+", "+role;$("#ahSub").textContent=t.intro+" Welcome to the NAMSA-PU admin space.";
+  $("#ahEmoji").textContent=e;$("#ahTitle").textContent=g+", "+role;$("#ahSub").textContent=t.intro+" Welcome to the NAMSA-PU admin space. (Website version: "+SITE_BUILD+")";
   $("#ahTips").innerHTML=t.tips.map(x=>'<li><span aria-hidden="true">'+x[0]+'</span><div>'+esc(x[1])+'</div></li>').join("");
   let min=false;try{min=sessionStorage.getItem("namsa_hello_min")==="1"}catch{}
   el.classList.toggle("min",min);$("#ahToggle").textContent=min?"Show tips":"Hide tips";$("#ahToggle").setAttribute("aria-expanded",String(!min));
@@ -4071,6 +4078,7 @@ $("#locOn").onchange=async()=>{
 };
 
 /* ---- appointees: arranged by committee, then by role inside each committee ---- */
+const SITE_BUILD="27 Dec 2026, secret code v3";
 const AP_BODIES_DEFAULT=["Chief Justice\u2019s Office","Electoral Commission (EC)","Welfare Committee","Examination Committee","Editorial Committee","Clinical Committee","Health and Education Committee","Financial Committee","Organizing Committee","Women\u2019s Commissioners Committee"];
 const AP_ROLES=[["head","Head (Chairperson)"],["deputy","Deputy Head"],["financial","Financial (Treasurer)"],["secretary","Secretary"],["member","Member"]];
 const AP_RANK={head:0,deputy:1,financial:2,secretary:3,member:4};
@@ -4283,21 +4291,42 @@ async function stuRpc(name,args){
     return res.ok?{data:j}:{error:(j&&(j.message||j.hint))||("HTTP "+res.status)};
   }catch(e){return {error:String(e)}}
 }
+const stuSid=()=>normIdx((stu&&(stu.label||stu.id))||"");
 async function cfmPinPrep(){
-  cfmPin={mode:null,ready:false,promise:cfmPin.promise};
-  const box=$("#cfmPin");box.hidden=true;$("#cfmCode").value="";$("#cfmCode2").value="";
-  if(!stuToken)return;
-  const r=await stuRpc("namsa_my_pin_status");
-  if(r.error||!r.data||r.data.ok===false)return;      /* the secret-code SQL has not been run yet: open as before */
+  cfmPin={mode:null,ready:false,blocked:false,promise:cfmPin.promise};
+  const box=$("#cfmPin");box.hidden=true;$("#cfmCode").value="";$("#cfmCode2").value="";$("#cfmPinIn").hidden=false;
+  if(settings.require_pin==="0")return;                 /* the admin switched the secret code off */
+  const sid=stuSid();if(!sid||!sb)return;
+  const r=await sb.rpc("namsa_student_pin_status",{p_student_id:sid});
+  box.hidden=false;
+  if(r.error||!r.data||r.data.ok===false){
+    cfmPin.blocked=true;$("#cfmPinIn").hidden=true;
+    $("#cfmPinMsg").textContent="The secret code check is not working right now, so this committee cannot be opened yet. Please try again in a few minutes, or tell a NAMSA executive."+(r.error?" ("+String(r.error.message||r.error).slice(0,90)+")":"");
+    return;
+  }
   const create=!r.data.has_pin;
   cfmPin.mode=create?"create":"enter";cfmPin.ready=true;
-  $("#cfmPinMsg").textContent=create?"Before you enter, create your secret code (4 digits). Your name is already on the list. You do this only once and it is saved for good. You will type it every time you open a committee, so nobody else can use your student ID. Keep it private.":"Type your secret code (4 digits) to open this committee.";
+  $("#cfmPinMsg").textContent=create?"Before you enter, create your secret code (4 digits). Your name is already on the list. You do this only once and it is saved for good. You will type it every time you open a committee until you finish school, so nobody else can use your student ID. Keep it private.":"Type your secret code (4 digits) to open this committee.";
   $("#cfmCodeLbl").textContent=create?"Create your secret code (4 digits)":"Your secret code (4 digits)";
-  $("#cfmCode2Wrap").hidden=!create;box.hidden=false;setTimeout(()=>$("#cfmCode").focus(),80);
+  $("#cfmCode2Wrap").hidden=!create;setTimeout(()=>$("#cfmCode").focus(),80);
 }
 $("#cfmCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("#cfmGo").click()});
 $("#cfmCode2").addEventListener("keydown",e=>{if(e.key==="Enter")$("#cfmGo").click()});
 $("#cfmForgot").onclick=()=>{$("#cfmErr").textContent="Forgot your secret code? Ask the NAMSA Finance officer to reset it. Bring your student ID. You will then create a new one."};
+
+/* ---- admin: the secret-code switch and an installation check ---- */
+function paintPinReq(){const c=$("#pinReq");if(c)c.checked=settings.require_pin!=="0"}
+$("#pinReq").onchange=async()=>{
+  const want=$("#pinReq").checked;
+  const {error}=await sb.from(CONFIG.SETTINGS).upsert([{key:"require_pin",value:want?"1":"0"}]);
+  if(error){paintPinReq();return toast("Could not save: "+error.message)}
+  settings.require_pin=want?"1":"0";toast(want?"Students must now type their secret code":"The secret code is switched off. Anyone with a student ID can open committees.");
+};
+$("#pinTest").onclick=async()=>{
+  const out=$("#pinTestOut");out.textContent="Checking…";
+  const r=await sb.rpc("namsa_student_pin_status",{p_student_id:"SELFTEST000"});
+  out.textContent=(!r.error&&r.data&&r.data.ok)?"✅ The secret code system is installed and working.":"❌ Not working: "+((r.error&&r.error.message)||"no answer")+". Run namsa-student-pins.sql in Supabase (SQL Editor, New query, Run), then check again.";
+};
 
 /* ---- scroll reveal ---- */
 (function(){
