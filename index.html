@@ -526,8 +526,8 @@ textarea{resize:vertical;min-height:84px}
 .athumb.on{border-color:var(--emerald)}.athumb img{width:100%;height:100%;object-fit:cover;display:block}
 .aview h3{margin:10px 0 2px;font-size:1.4rem}.avmeta{margin:0 0 10px;color:var(--muted);font-weight:600}
 .avdesc{margin:0 0 14px;line-height:1.65;white-space:pre-line}
-#asPanel input[type=date]{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;font:inherit;color:var(--ink);background:#fff;min-height:46px}
-#asPanel .row>div{flex:1;min-width:170px}
+#spPanel input[type=date],#asPanel input[type=date]{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;font:inherit;color:var(--ink);background:#fff;min-height:46px}
+#asPanel .row>div,#spPanel .row>div{flex:1;min-width:170px}
 .asth>div{display:flex;gap:4px;justify-content:center;align-items:center;flex-wrap:wrap}
 .asthumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .asth{width:104px;text-align:center}.asth img{width:104px;height:78px;object-fit:cover;border-radius:12px;display:block}
@@ -1049,6 +1049,15 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
         <div class="row"><button class="btn" id="thSave" type="button">Save colours</button><button class="btn alt" id="thReset" type="button">Back to original colours</button></div>
         <label style="display:flex;gap:10px;align-items:center;margin-top:16px"><input type="checkbox" id="thGreet" checked style="width:auto"> Show the time-of-day greeting, quick replies, afternoon motivation and night lullaby bell on the front page</label>
       </div>
+      <div class="panel" id="spPanel">
+        <div class="adm-top"><div><h2>🎉 Special days</h2><p style="color:var(--muted)">The website already greets visitors on New Year, Christmas, Good Friday, Easter, Independence Day, Nurses Day, Midwife Day and other days that never change (Easter is worked out for you each year). Add your own days here, for example Eid or a NAMSA event. Your day replaces the built-in greeting on that date.</p></div></div>
+        <div id="spList"></div>
+        <div class="row"><div><label for="spDate">Date</label><input type="date" id="spDate"></div><div><label for="spEmoji">Emoji (optional)</label><input type="text" id="spEmoji" maxlength="4" placeholder="🌙"></div></div>
+        <label for="spTitle">Greeting</label><input type="text" id="spTitle" maxlength="60" placeholder="e.g. Eid Mubarak">
+        <label for="spWish">Wishes line (optional)</label><input type="text" id="spWish" maxlength="100" placeholder="e.g. Wishing you peace and joy">
+        <label class="chk"><input type="checkbox" id="spEvery"> Repeat every year on this date</label>
+        <div class="row"><button class="btn" id="spAdd" type="button">Add special day</button></div>
+      </div>
       <div class="panel" id="txtPanel">
         <div class="adm-top"><div><h2>Website text</h2><p style="color:var(--muted)">Every piece of writing on the front page is listed here. Tap <b>Clear</b>, paste your new words, then tap <b>Save website text</b>. Leave a box empty to go back to the original words.</p></div><div class="adm-acts"><button class="btn" id="txtSave" type="button">Save website text</button></div></div>
         <div id="txtList"></div>
@@ -1545,6 +1554,13 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <h3 id="cfmT">Open committee</h3>
     <p style="color:var(--muted)">You are signed in as</p>
     <p style="font-weight:800;font-size:1.1rem" id="cfmWho"></p>
+    <div id="cfmPin" hidden style="margin:6px 0 10px">
+      <p class="hint" id="cfmPinMsg" style="margin:0 0 6px"></p>
+      <label for="cfmCode" id="cfmCodeLbl" style="margin-top:0">Your secret code (4 digits)</label>
+      <input type="password" id="cfmCode" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••">
+      <div id="cfmCode2Wrap" hidden><label for="cfmCode2">Type it again</label><input type="password" id="cfmCode2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••"></div>
+      <button type="button" class="gate-link" id="cfmForgot" style="color:var(--teal);padding-left:0">I forgot my secret code</button>
+    </div>
     <div class="idnote"><b>Important:</b> this is your verified student identity. It is sent securely to the committee and used for everything you submit. It cannot be changed here. If it is not you, sign out and sign in with your own student ID.</div>
     <div class="locbox" id="locBox">
       <b>📍 Location</b>
@@ -1740,7 +1756,7 @@ async function load(){
     const ad1=await sb.from(CONFIG.ADVERTS).select("*").eq("active",true).order("created_at",{ascending:false});
     adverts=ad1.error?[]:ad1.data;
   }
-  applyTexts();applyTheme();applyGreeting();renderTextEditor();renderThemeEditor();paintLocSwitch();render();renderPeople();renderAdmin();renderBrand();renderSlides();renderCampus();renderContacts();renderAdverts();renderArchives();renderAssoc();renderAssocAdmin();updateCount();if($("#storeO").classList.contains("show"))renderStoreView();
+  applyTexts();applyTheme();applyGreeting();renderTextEditor();renderThemeEditor();paintLocSwitch();renderSpecialDays();render();renderPeople();renderAdmin();renderBrand();renderSlides();renderCampus();renderContacts();renderAdverts();renderArchives();renderAssoc();renderAssocAdmin();updateCount();if($("#storeO").classList.contains("show"))renderStoreView();
   loadLinks();
 }
 
@@ -2941,7 +2957,7 @@ function openCommittee(c){
   $("#cfmT").textContent=c.name;
   $("#cfmWho").textContent=(stu.name?stu.name+" · ":"")+stu.label;
   $("#cfmErr").textContent="";$("#cfmBad").hidden=true;
-  open("#cfmO");locUi(false);
+  open("#cfmO");locUi(false);cfmPin.promise=cfmPinPrep();
   /* arrived by scanning the course rep's QR code: go straight on (dues check, then the committee opens by itself) */
   if(pendingAtt&&String(c.id)===pendingAtt.c){$("#cfmErr").textContent="Checking your dues…";setTimeout(()=>{if(cfmC&&cfmC.id===c.id)$("#cfmGo").click()},300)}
 }
@@ -3083,6 +3099,7 @@ $("#payGo").onclick=async()=>{
   if(!classOk(cv))return err("Choose your year batch, intake, program, program type and current level.");
   if(name.length<3)return err("Enter your full name.");
   if(!id)return err("Enter your student ID.");
+  if(duesLike()){err("Checking your details…");const nc=await nameCheck(id,name);if(!nc.ok)return err(nc.msg);err("")}
   const shirtSize=$("#payShirtSize").value;
   const shirtStyle=$("#payShirtStyle").value,shirtColor=$("#payShirtColor").value;
   if(shirt&&(!shirtStyle||!shirtColor||!shirtSize))return err("Choose the T-shirt style, colour and size.");
@@ -3116,6 +3133,7 @@ $("#clGo").onclick=async()=>{
   if(!classOk(cv))return err("Choose your year batch, intake, program, program type and current level.");
   if(name.length<3)return err("Enter your full name.");
   if(!id)return err("Enter your student ID.");
+  {const nc=await nameCheck(id,name);if(!nc.ok)return err(nc.msg)}
   err("Checking your payment with Paystack…");
   const r=await sso("/pay/claim",{student_id:idLabel,name,reference:ref,...cv});
   if(pinStep(r,"/pay/claim",{student_id:idLabel,name,reference:ref,...cv},"pay"))return;
@@ -3135,6 +3153,25 @@ $("#clGo").onclick=async()=>{
 $("#cfmGo").onclick=async()=>{
   const c=cfmC;if(!c)return;
   $("#cfmErr").textContent="Verifying…";$("#cfmBad").hidden=true;
+  await cfmPin.promise;
+  if(cfmPin.ready){
+    const code=$("#cfmCode").value.trim();
+    if(!/^[0-9]{4}$/.test(code)){$("#cfmErr").textContent="Type your 4-digit secret code.";return}
+    if(cfmPin.mode==="create"&&code!==$("#cfmCode2").value.trim()){$("#cfmErr").textContent="The two secret codes are not the same. Type them again.";return}
+    $("#cfmErr").textContent="Checking your secret code…";
+    const pr=await stuRpc(cfmPin.mode==="create"?"namsa_my_pin_set":"namsa_my_pin_check",{p_pin:code}),d=pr.data||{};
+    if(pr.error){$("#cfmErr").textContent="Could not check the secret code. Please try again.";return}
+    if(!d.ok){
+      if(d.reason==="signin"){close();await doSignOut("Please sign in again");openStudentModal(c);return}
+      if(d.reason==="pin_weak"||d.reason==="pin_invalid"){$("#cfmErr").textContent=d.reason==="pin_weak"?"That secret code is too easy to guess (like 1111 or 1234). Choose a different 4 digits.":"Use exactly 4 digits (numbers only).";return}
+      if(d.reason==="pin_exists"||d.reason==="pin_create"){await cfmPinPrep();$("#cfmErr").textContent="Please type your secret code again.";return}
+      /* wrong or locked: back to the main page */
+      close();cfmC=null;pendingC=null;
+      toast(d.reason==="pin_locked"?"Too many wrong tries. Please wait "+(Number(d.minutes)||15)+" minutes, or ask the NAMSA Finance officer to reset your secret code. You are back on the main page.":"That secret code is not correct"+(d.left!=null?" ("+d.left+(Number(d.left)===1?" try":" tries")+" left)":"")+". You are back on the main page.");
+      window.scrollTo({top:0,behavior:"smooth"});return;
+    }
+    $("#cfmCode").value="";$("#cfmCode2").value="";
+  }
   if(locMode(c)==="required"){const g=await locGate(c);if(!g.ok){$("#cfmErr").textContent=g.msg;return}}
   else await locEnsure(c);   /* asks for location if needed; if already allowed there is no new question */
   $("#cfmErr").textContent="Verifying…";
@@ -3716,10 +3753,10 @@ function greetReplies(){
     evening:[["It was good 😊","Glad to hear it. Rest well this evening."],["Long and tiring 🥱","You did your best today. Eat, rest, and let tomorrow be a fresh start."],["Stressful 😟","Breathe. If it feels heavy, talk to a friend or your class representative. You do not carry it alone."]],
     night:[["Good night 🌙","Good night. Sleep well and wake up refreshed."],["I cannot sleep 😔","Tap the bell for a soft lullaby, and put the phone down once you feel sleepy."]]};
 }
-function greetExtras(pk){
+function greetExtras(pk,hd){
   const ex=$("#greetExtra");if(!ex)return;
   stopLullaby();stopSpeak();
-  const list=greetReplies()[pk]||[];window.__gxReplies=list;
+  const list=hd?[["Thank you 😊","Thank you for being part of NAMSA-PU. Have a wonderful day!"],["Same to you 🎉","Thank you! Wishing you all the best."]]:(greetReplies()[pk]||[]);window.__gxReplies=list;
   const chips=$("#gxChips");chips.innerHTML="";
   list.forEach((r,i)=>{const b=document.createElement("button");b.type="button";b.className="gtx-chip";b.textContent=r[0];b.dataset.i=i;chips.appendChild(b)});
   $("#gxReply").textContent="";
@@ -3800,11 +3837,12 @@ function applyGreeting(){
   let i=0;
   const period=()=>{const h=new Date().getHours();return h>=4&&h<6?"dawn":h>=6&&h<12?"morning":h>=12&&h<17?"afternoon":h>=17&&h<21?"evening":"night"};
   const paint=()=>{
-    const pk=period(),k=langs[i%3],p=P[pk],nm=(stu&&stu.name)?String(stu.name).trim().split(/\s+/)[0]:"";
-    if(window.__gPeriod!==pk){window.__gPeriod=pk;greetExtras(pk)}
-    $("#greetHello").textContent=p[k][0]+(nm?", "+nm:"")+" "+p.e;$("#greetHello").lang=attr[k];
-    $("#greetAsk").textContent=p[k][1];$("#greetAsk").lang=attr[k];
-    $("#greetSr").textContent=p.en[0]+(nm?", "+nm:"")+". "+p.en[1];
+    const pk=period(),hd=holidayToday(),nm=(stu&&stu.name)?String(stu.name).trim().split(/\s+/)[0]:"";
+    const L=hd?hd.langs:langs,k=L[i%L.length],src=hd||P[pk],key=pk+(hd?"|"+hd.key:"");
+    if(window.__gPeriod!==key){window.__gPeriod=key;greetExtras(pk,hd)}
+    $("#greetHello").textContent=src[k][0]+(nm?", "+nm:"")+" "+src.e;$("#greetHello").lang=attr[k];
+    $("#greetAsk").textContent=src[k][1];$("#greetAsk").lang=attr[k];
+    $("#greetSr").textContent=src.en[0]+(nm?", "+nm:"")+". "+src.en[1];
   };
   paint();
   const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -4166,6 +4204,100 @@ $("#pinRst").onclick=async()=>{
   out.textContent=data&&data.deleted?"The secret code was reset. The student will create a new one at the next sign-in.":"This student had no secret code, so there is nothing to reset.";
   toast("Done");
 };
+
+/* ---- holidays: the greeting changes on days that are always the same (and Easter, worked out each year) ---- */
+function easterDate(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;
+  return new Date(y,mo-1,da);
+}
+function nthWeekday(y,mo,wd,n){const d=new Date(y,mo-1,1);d.setDate(1+((7+wd-d.getDay())%7)+(n-1)*7);return d}
+const HOL_FIXED={
+ "01-01":{e:"🎆",en:["Happy New Year","Wishing you a blessed and successful year ahead"],fr:["Bonne année","Que cette année vous apporte réussite et bénédictions"],tw:["Afehyia pa","Onyame nhyira wo"]},
+ "01-07":{e:"🇬🇭",en:["Happy Constitution Day","Proud to be Ghanaian"],fr:["Bonne fête de la Constitution","Fier d\u2019être Ghanéen"]},
+ "02-14":{e:"💝",en:["Happy Valentine\u2019s Day","Spread a little love today"],fr:["Joyeuse Saint-Valentin","Partagez un peu d\u2019amour aujourd\u2019hui"]},
+ "03-06":{e:"🇬🇭",en:["Happy Independence Day, Ghana","Long live Ghana"],fr:["Joyeuse fête de l\u2019Indépendance, Ghana","Vive le Ghana"]},
+ "04-07":{e:"🌍",en:["Happy World Health Day","Health for all, care for everyone"],fr:["Bonne Journée mondiale de la santé","La santé pour tous"]},
+ "05-01":{e:"👷",en:["Happy Workers\u2019 Day","Thank you for your hard work"],fr:["Bonne fête du Travail","Merci pour votre travail"]},
+ "05-05":{e:"🤱",en:["Happy International Day of the Midwife","Thank you for the care you give"],fr:["Joyeuse Journée internationale de la sage-femme","Merci pour les soins que vous apportez"]},
+ "05-12":{e:"🩺",en:["Happy International Nurses Day","Thank you for your care and compassion"],fr:["Joyeuse Journée internationale des infirmières","Merci pour vos soins et votre compassion"]},
+ "05-25":{e:"🌍",en:["Happy Africa Day","Celebrating our continent"],fr:["Bonne Journée de l\u2019Afrique","Célébrons notre continent"]},
+ "07-01":{e:"🇬🇭",en:["Happy Republic Day","Celebrating our republic"],fr:["Bonne fête de la République","Célébrons notre république"]},
+ "08-04":{e:"🇬🇭",en:["Happy Founders\u2019 Day","Honouring the founders of our nation"],fr:["Bonne Journée des Fondateurs","Honorons les fondateurs de notre nation"]},
+ "09-21":{e:"🇬🇭",en:["Kwame Nkrumah Memorial Day","Remembering the founding father of Ghana"],fr:["Journée commémorative Kwame Nkrumah","En souvenir du père fondateur du Ghana"]},
+ "12-24":{e:"🎄",en:["Happy Christmas Eve","Wishing you a peaceful evening"],fr:["Joyeuse veille de Noël","Une soirée paisible à vous"]},
+ "12-25":{e:"🎄",en:["Merry Christmas","Wishing you joy, peace and love"],fr:["Joyeux Noël","Joie, paix et amour à vous"],tw:["Afehyia pa","Onyame nhyira wo"]},
+ "12-26":{e:"🎁",en:["Happy Boxing Day","Enjoy the holiday"],fr:["Bon lendemain de Noël","Profitez de ce jour férié"]},
+ "12-31":{e:"🎆",en:["Happy New Year\u2019s Eve","Thank you for another year with NAMSA-PU"],fr:["Bonne Saint-Sylvestre","Merci pour une année de plus avec NAMSA-PU"]}
+};
+function holidayToday(){
+  const d=new Date(),y=d.getFullYear(),p=n=>("0"+n).slice(-2),md=p(d.getMonth()+1)+"-"+p(d.getDate()),iso=y+"-"+md;
+  try{                                    /* days added by the admin (Website tab) win over the built-in ones */
+    for(const x of JSON.parse(settings.special_days||"[]"))if(x&&x.t&&(x.d===iso||x.d===md))return {key:"custom:"+x.d,e:x.e||"🎉",langs:["en"],en:[x.t,x.w||"Wishing you a wonderful day"]};
+  }catch{}
+  const pick=(key,o)=>{const langs=["en","fr","tw"].filter(l=>o[l]);return {key,e:o.e,langs,...o}};
+  if(HOL_FIXED[md])return pick(md,HOL_FIXED[md]);
+  const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+  const east=easterDate(y),off=n=>{const t=new Date(east);t.setDate(t.getDate()+n);return t};
+  if(same(d,off(-2)))return pick("good-friday",{e:"✝️",en:["Blessed Good Friday","Wishing you a peaceful and reflective day"],fr:["Bon Vendredi saint","Une journée paisible et recueillie"]});
+  if(same(d,east))return pick("easter",{e:"🐣",en:["Happy Easter","He is risen. Wishing you joy and new hope"],fr:["Joyeuses Pâques","Il est ressuscité. Joie et nouvel espoir à vous"]});
+  if(same(d,off(1)))return pick("easter-monday",{e:"🐣",en:["Happy Easter Monday","Enjoy the holiday"],fr:["Joyeux lundi de Pâques","Profitez de ce jour férié"]});
+  if(same(d,nthWeekday(y,5,0,2)))return pick("mothers",{e:"💐",en:["Happy Mother\u2019s Day","Thank you to every mother"],fr:["Bonne fête des Mères","Merci à toutes les mères"]});
+  if(same(d,nthWeekday(y,6,0,3)))return pick("fathers",{e:"👔",en:["Happy Father\u2019s Day","Thank you to every father"],fr:["Bonne fête des Pères","Merci à tous les pères"]});
+  if(same(d,nthWeekday(y,12,5,1)))return pick("farmers",{e:"🌾",en:["Happy Farmers\u2019 Day","Thank you to those who feed the nation"],fr:["Bonne Journée des agriculteurs","Merci à ceux qui nourrissent la nation"]});
+  return null;
+}
+/* admin (Website tab): special days of your own, for example Eid or a NAMSA event */
+function spDays(){try{const a=JSON.parse(settings.special_days||"[]");return Array.isArray(a)?a:[]}catch{return[]}}
+function renderSpecialDays(){
+  const box=$("#spList");if(!box)return;
+  const a=spDays();
+  box.innerHTML=a.length?a.map((x,i)=>`<div class="item"><div class="t"><b>${esc(x.e||"🎉")} ${esc(x.t)}</b><small>${esc(x.d.length===5?"Every year on "+x.d.split("-").reverse().join("/"):fmtDay(x.d))}${x.w?" · "+esc(x.w):""}</small></div><div class="acts"><button class="btn red" type="button" data-sprm="${i}">Remove</button></div></div>`).join(""):'<p class="hint">No special days of your own yet.</p>';
+}
+async function saveSpDays(a){
+  const {error}=await sb.from(CONFIG.SETTINGS).upsert([{key:"special_days",value:JSON.stringify(a)}]);
+  if(error){toast("Could not save: "+error.message);return false}
+  settings.special_days=JSON.stringify(a);renderSpecialDays();applyGreeting();return true;
+}
+$("#spAdd").onclick=async()=>{
+  const d=$("#spDate").value,t=$("#spTitle").value.trim(),w=$("#spWish").value.trim(),e=$("#spEmoji").value.trim()||"🎉";
+  if(!d)return toast("Choose the date");if(!t)return toast("Type the greeting, for example Eid Mubarak");
+  const a=spDays();a.push({d:$("#spEvery").checked?d.slice(5):d,t,w,e});
+  if(await saveSpDays(a)){$("#spTitle").value="";$("#spWish").value="";$("#spEmoji").value="";$("#spDate").value="";toast("Special day saved")}
+};
+$("#spList").addEventListener("click",async e=>{const b=e.target.closest("[data-sprm]");if(!b)return;const a=spDays();a.splice(+b.dataset.sprm,1);await saveSpDays(a)});
+/* a student ID that is already registered under another name cannot be used with a different name */
+async function nameCheck(id,name){
+  try{
+    const {data,error}=await sb.rpc("namsa_check_id_name",{p_student_id:id,p_name:name});
+    if(!error&&data&&data.ok===false)return {ok:false,msg:"This student ID is already registered under a different name. Please use your own full name, exactly as you registered it. If this is your ID and your name is wrong on our list, ask the NAMSA Finance officer to correct it."};
+  }catch{}
+  return {ok:true};   /* if the check cannot run, do not block a payment */
+}
+
+/* ---- secret code under the student's name when a committee is opened ---- */
+let cfmPin={mode:null,ready:false,promise:null};
+async function stuRpc(name,args){
+  try{
+    const res=await fetch(CONFIG.SUPABASE_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.SUPABASE_ANON_KEY,Authorization:"Bearer "+stuToken},body:JSON.stringify(args||{})});
+    const j=await res.json().catch(()=>null);
+    return res.ok?{data:j}:{error:(j&&(j.message||j.hint))||("HTTP "+res.status)};
+  }catch(e){return {error:String(e)}}
+}
+async function cfmPinPrep(){
+  cfmPin={mode:null,ready:false,promise:cfmPin.promise};
+  const box=$("#cfmPin");box.hidden=true;$("#cfmCode").value="";$("#cfmCode2").value="";
+  if(!stuToken)return;
+  const r=await stuRpc("namsa_my_pin_status");
+  if(r.error||!r.data||r.data.ok===false)return;      /* the secret-code SQL has not been run yet: open as before */
+  const create=!r.data.has_pin;
+  cfmPin.mode=create?"create":"enter";cfmPin.ready=true;
+  $("#cfmPinMsg").textContent=create?"Before you enter, create your secret code (4 digits). Your name is already on the list. You do this only once and it is saved for good. You will type it every time you open a committee, so nobody else can use your student ID. Keep it private.":"Type your secret code (4 digits) to open this committee.";
+  $("#cfmCodeLbl").textContent=create?"Create your secret code (4 digits)":"Your secret code (4 digits)";
+  $("#cfmCode2Wrap").hidden=!create;box.hidden=false;setTimeout(()=>$("#cfmCode").focus(),80);
+}
+$("#cfmCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("#cfmGo").click()});
+$("#cfmCode2").addEventListener("keydown",e=>{if(e.key==="Enter")$("#cfmGo").click()});
+$("#cfmForgot").onclick=()=>{$("#cfmErr").textContent="Forgot your secret code? Ask the NAMSA Finance officer to reset it. Bring your student ID. You will then create a new one."};
 
 /* ---- scroll reveal ---- */
 (function(){
