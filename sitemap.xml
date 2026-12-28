@@ -14,8 +14,14 @@
   </url>
   <url>
     <loc>https://namsapu.com/activities.html</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://namsapu.com/activities/2026-12-12-namsa-health-walk-and-movie-nigth.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
   </url>
 </urlset>
