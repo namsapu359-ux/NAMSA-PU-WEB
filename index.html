@@ -55,7 +55,12 @@
       "@type": "WebSite",
       "@id": "https://namsapu.com/#website",
       "name": "NAMSA-PU Nursing and Midwifery Students’ Association, Pentecost University Official Website",
-      "alternateName": ["NAMSA-PU","NAMSA PU","NAMSA-PU Official Website","Nursing and Midwifery Students’ Association, Pentecost University"],
+      "alternateName": [
+        "NAMSA-PU",
+        "NAMSA PU",
+        "NAMSA-PU Official Website",
+        "Nursing and Midwifery Students’ Association, Pentecost University"
+      ],
       "url": "https://namsapu.com/",
       "description": "The Nursing and Midwifery Students’ Association of Pentecost University (NAMSA-PU) is the representative student association for nursing and midwifery students at Pentecost University, Ghana. The association promotes student welfare, academic excellence, professional development, leadership, and unity among its members.",
       "inLanguage": "en",
@@ -69,13 +74,22 @@
       "name": "Nursing and Midwifery Students’ Association, Pentecost University",
       "alternateName": [
         "NAMSA-PU",
-        "NAMSA PU"
+        "NAMSA PU",
+        "Nursing and Midwifery Students’ Association, Pentecost University"
       ],
       "url": "https://namsapu.com/",
       "description": "The Nursing and Midwifery Students’ Association of Pentecost University (NAMSA-PU), the official students’ association for nursing and midwifery students.",
       "slogan": "Empowered to Care",
       "foundingDate": "2017",
-      "parentOrganization": {"@type": "CollegeOrUniversity", "name": "Pentecost University"},
+      "parentOrganization": {
+        "@type": "CollegeOrUniversity",
+        "name": "Pentecost University",
+        "url": "https://pentvars.edu.gh",
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "GH"
+        }
+      },
       "logo": {
         "@type": "ImageObject",
         "@id": "https://namsapu.com/#logo",
@@ -85,7 +99,9 @@
         "height": 512,
         "caption": "Official logo of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU)"
       },
-      "image": {"@id": "https://namsapu.com/#logo"},
+      "image": [
+        "https://namsapu.com/namsa-pu-logo.png"
+      ],
       "address": {
         "@type": "PostalAddress",
         "streetAddress": "Pentecost University",
@@ -95,7 +111,18 @@
       },
       "email": "namsapu359@gmail.com",
       "telephone": "+233209684674",
-      "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "email": "namsapu359@gmail.com", "telephone": "+233209684674", "availableLanguage": "English"}
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "email": "namsapu359@gmail.com",
+        "telephone": "+233209684674",
+        "availableLanguage": "English"
+      },
+      "disambiguatingDescription": "NAMSA-PU is the student association of nursing and midwifery students at Pentecost University, Ghana. It is not the medical-device company NAMSA, and not the nursing and midwifery students’ association of any other school.",
+      "areaServed": {
+        "@type": "Country",
+        "name": "Ghana"
+      }
     }
   ]
 }
@@ -795,7 +822,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
 
 <header>
   <nav class="wrap">
-    <a href="#home" class="brand"><div class="logo" id="hLogo">🎓</div><span>NAMSA-PU</span></a>
+    <a href="#home" class="brand"><div class="logo" id="hLogo"><img src="/namsa-pu-logo.png" alt="Logo of the Nursing and Midwifery Students’ Association, Pentecost University (NAMSA-PU)" width="44" height="44"></div><span>NAMSA-PU</span></a>
     <button class="burger" id="burger" aria-label="Open menu">☰</button>
     <div class="links" id="links">
       <a href="#home">Home</a>
@@ -921,7 +948,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
   </section>
   <section id="activities" hidden>
     <div class="wrap">
-      <div class="sec-h"><span class="eyebrow" data-edit="act_eyebrow" data-label="Campus activities section: small label">On campus</span><h2 data-edit="act_title" data-label="Campus activities section: heading">Campus activities</h2><p data-edit="act_text" data-label="Campus activities section: sentence">Pictures and short videos of what is going on.</p></div>
+      <div class="sec-h"><span class="eyebrow" data-edit="act_eyebrow" data-label="Campus activities section: small label">On campus</span><h2 data-edit="act_title" data-label="Campus activities section: heading">Campus activities</h2><p data-edit="act_text" data-label="Campus activities section: sentence">Pictures from our latest activities. Tap one to see the full activity.</p></div>
       <div class="acgrid" id="acGrid"></div>
       <div class="row" style="justify-content:center;margin-top:16px"><button class="btn alt" id="acMore" hidden>Show more</button></div>
     </div>
@@ -987,9 +1014,8 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <div class="adm-tabs" id="admTabs">
       <button data-tab="committees" class="on">Committees</button>
       <button data-tab="leadership">Leadership</button>
-         <button data-tab="archives">Archives</button>
+         <button data-tab="archives">Activities and archives</button>
       <button data-tab="pictures">Website</button>
-      <button data-tab="activities">Activities</button>
       <button data-tab="news">Announcements</button>
       <button data-tab="contacts">Contacts</button>
       <button data-tab="store">Store</button>
@@ -1090,22 +1116,6 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
         </div>
         <div id="slideList"></div>
       </div>
-    </div>
-
-    <div class="atab" id="tab-activities">
-      <div class="panel">
-        <div class="adm-top"><div><h2>Campus activities</h2><p style="color:var(--muted)">Share pictures and videos of what is going on campus. Pictures are shrunk to under 50 KB automatically. Uploaded videos must be 200 KB or smaller; for longer videos paste a link.</p></div></div>
-        <label for="acTitle">Title</label><input type="text" id="acTitle" maxlength="120" placeholder="e.g. Health screening outreach">
-        <label for="acCap">Short description (optional)</label><input type="text" id="acCap" maxlength="300">
-        <div class="row" style="margin-top:12px"><label class="btn">📷 Upload pictures<input type="file" id="acF" accept="image/*" multiple hidden></label></div>
-        <div class="item" style="display:block;margin-top:12px">
-          <b>🎬 Video box</b>
-          <div class="hint" style="margin:4px 0 8px">Upload a short video (200 KB or smaller), or paste a link to a longer video (YouTube, Facebook, TikTok…). Fill in the title above first.</div>
-          <div class="row"><label class="btn">🎬 Upload video<input type="file" id="acV" accept="video/*" hidden></label></div>
-          <div class="lrow" style="margin-top:8px"><input type="text" id="acLink" placeholder="https://… video link" maxlength="300"><button class="btn alt" id="acLinkGo" type="button">Add video link</button></div>
-        </div>
-      </div>
-      <div class="panel"><div id="acList"></div></div>
     </div>
 
     <div class="atab" id="tab-store">
@@ -1750,8 +1760,6 @@ async function load(){
     slides=s1.error?[]:s1.data.filter(x=>safeUrl(x.image_url));
     const s2=await sb.from(CONFIG.SETTINGS).select("*");
     settings=s2.error?{}:Object.fromEntries(s2.data.map(x=>[x.key,x.value]));
-    const a1=await sb.from(CONFIG.ACTIVITIES).select("*").order("created_at",{ascending:false});
-    activities=a1.error?[]:a1.data.filter(x=>safeUrl(x.media_url));
     const n1=await sb.from(CONFIG.NEWS).select("*").order("created_at",{ascending:false});
     news=n1.error?[]:n1.data;
     const c1=await sb.from(CONFIG.CONTACTS).select("*").order("sort",{ascending:true}).order("id",{ascending:true});
@@ -1809,24 +1817,27 @@ $("#txtPanel").addEventListener("click",e=>{
 /* ---- announcements and campus activities ---- */
 let acShown=12;
 const fmtDate=d=>{try{return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}catch{return ""}};
+function campusSlug(t){return String(t||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60).replace(/-+$/,"")||"activity"}
+function campusPics(){      /* same link names as the activities page, so each picture opens its own activity */
+  const list=assocActs.filter(a=>a.published!==false).sort((a,b)=>String(b.activity_date).localeCompare(String(a.activity_date))||String(b.created_at||"").localeCompare(String(a.created_at||"")));
+  const used={},out=[];
+  list.forEach(a=>{
+    let sl=String(a.activity_date).slice(0,10)+"-"+campusSlug(a.title);if(used[sl])sl+="-"+String(a.id).replace(/[^a-z0-9]/gi,"").slice(0,6).toLowerCase();used[sl]=1;
+    assocPhotos(a).slice(0,2).forEach(u=>out.push({url:u,title:a.title,date:a.activity_date,href:"/activities.html#"+sl}));
+  });
+  return out;
+}
 function renderCampus(){
   /* public: announcements (pinned first) */
   const an=news.filter(x=>x.active!==false).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||new Date(b.created_at)-new Date(a.created_at));
   $("#announcements").hidden=!an.length;$("#navAnn").hidden=!an.length;
   $("#annList").innerHTML=an.slice(0,8).map(x=>`<div class="anncard"><h3>${x.pinned?"📌 ":""}${esc(x.title)}</h3><small>${esc(fmtDate(x.created_at))}</small>${safeUrl(x.image_url)?`<img src="${esc(safeUrl(x.image_url))}" alt="" loading="lazy" decoding="async" style="display:block;width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-top:10px">`:""}<p>${esc(x.body||"")}</p></div>`).join("");
-  /* public: campus activities */
-  $("#activities").hidden=!activities.length;$("#navAct").hidden=!activities.length;
-  $("#acGrid").innerHTML=activities.slice(0,acShown).map(x=>{
-    const u=esc(safeUrl(x.media_url));
-    const m=x.media_type==="link"?`<a href="${u}" target="_blank" rel="noopener noreferrer" style="display:grid;place-items:center;aspect-ratio:4/3;background:linear-gradient(135deg,#0c3a66,#1b7fc4);color:#fff;font-weight:800;text-decoration:none;font-size:1.05rem">🎬 Watch video</a>`:x.media_type==="video"?`<video src="${u}" controls preload="none" playsinline></video>`:`<img src="${u}" alt="${esc(x.title)}" loading="lazy" decoding="async">`;
-    return `<div class="accard">${m}<div class="cap"><b>${esc(x.title)}</b>${x.caption?`<small>${esc(x.caption)}</small><br>`:""}<small>${esc(fmtDate(x.created_at))}</small></div></div>`}).join("");
-  $("#acMore").hidden=activities.length<=acShown;
+  /* public: pictures from the latest NAMSA activities (added in Admin > Activities and archives) */
+  const pics=campusPics();
+  $("#activities").hidden=!pics.length;$("#navAct").hidden=!pics.length;
+  $("#acGrid").innerHTML=pics.slice(0,acShown).map(x=>`<a class="accard" href="${esc(x.href)}" aria-label="${esc(x.title)}"><img src="${esc(x.url)}" alt="${esc("Photo of the activity: "+x.title)}" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover"><div class="cap"><b>${esc(x.title)}</b><small>${esc(fmtDay(x.date))}</small></div></a>`).join("");
+  $("#acMore").hidden=pics.length<=acShown;
   /* admin lists */
-  const al=$("#acList");
-  if(al)al.innerHTML=activities.length?activities.map(x=>{
-    const u=esc(safeUrl(x.media_url));
-    const th=x.media_type==="link"?`<span style="font-size:1.6rem">🎬</span>`:x.media_type==="video"?`<video src="${u}" muted preload="metadata" style="width:100%;height:100%;object-fit:cover"></video>`:`<img src="${u}" alt="" style="width:100%;height:100%;object-fit:cover">`;
-    return `<div class="item"><div class="thumb">${th}</div><div class="t"><b>${esc(x.title)}</b><small>${x.media_type==="link"?"Video link":x.media_type==="video"?"Video":"Picture"} · ${esc(fmtDate(x.created_at))}</small></div><div class="acts"><button class="btn red" data-acdel="${esc(x.id)}">Delete</button></div></div>`}).join(""):'<div class="empty">No activities yet. Upload a picture or short video above.</div>';
   const nl=$("#anList");
   if(nl)nl.innerHTML=news.length?news.map(x=>`<div class="item">${safeUrl(x.image_url)?`<div class="thumb"><img src="${esc(safeUrl(x.image_url))}" alt="" style="width:100%;height:100%;object-fit:cover"></div>`:""}<div class="t"><b>${x.pinned?"📌 ":""}${esc(x.title)}</b><small>${esc(fmtDate(x.created_at))}${x.active===false?" · hidden":""}</small></div><div class="acts"><button class="btn alt" data-anpin="${esc(x.id)}">${x.pinned?"Unpin":"Pin"}</button><button class="btn red" data-andel="${esc(x.id)}">Delete</button></div></div>`).join(""):'<div class="empty">No announcements yet.</div>';
 }
@@ -1866,51 +1877,6 @@ $("#ctList").onclick=async e=>{
   }
 };
 $("#acMore").onclick=()=>{acShown+=12;renderCampus()};
-$("#acF").onchange=async e=>{
-  const files=[...e.target.files];if(!files.length)return;
-  const title=$("#acTitle").value.trim()||"Campus activity",caption=$("#acCap").value.trim();
-  try{
-    for(const [i,f] of files.entries()){
-      toast("Shrinking and uploading "+(i+1)+" of "+files.length+"…");
-      const m=await uploadMedia(f,"activities",false);
-      const {error}=await sb.from(CONFIG.ACTIVITIES).insert({title,caption,media_url:m.url,media_type:m.type});
-      if(error){dropFile(m.url);throw error}
-    }
-    $("#acTitle").value="";$("#acCap").value="";
-    toast("Added to campus activities");load();
-  }catch(x){toast("Failed: "+x.message)}
-  e.target.value="";
-};
-$("#acV").onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  const title=$("#acTitle").value.trim()||"Campus activity",caption=$("#acCap").value.trim();
-  try{
-    if(!f.type.startsWith("video/"))throw new Error("Choose a video file.");
-    toast("Uploading the video…");
-    const m=await uploadMedia(f,"activities",true);
-    const {error}=await sb.from(CONFIG.ACTIVITIES).insert({title,caption,media_url:m.url,media_type:"video"});
-    if(error){dropFile(m.url);throw error}
-    $("#acTitle").value="";$("#acCap").value="";toast("Video added");load();
-  }catch(x){toast("Failed: "+x.message)}
-  e.target.value="";
-};
-$("#acLinkGo").onclick=async()=>{
-  const u=safeUrl($("#acLink").value.trim());
-  if(!u)return toast("Paste a full link that starts with https://");
-  const title=$("#acTitle").value.trim()||"Campus video",caption=$("#acCap").value.trim();
-  const {error}=await sb.from(CONFIG.ACTIVITIES).insert({title,caption,media_url:u,media_type:"link"});
-  if(error)return toast("Failed: "+error.message);
-  $("#acLink").value="";$("#acTitle").value="";$("#acCap").value="";toast("Video link added");load();
-};
-$("#acList").onclick=async e=>{
-  const d=e.target.closest("[data-acdel]");if(!d)return;
-  if(!confirm("Delete this activity?"))return;
-  const a=activities.find(x=>String(x.id)===d.dataset.acdel);
-  const {error}=await sb.from(CONFIG.ACTIVITIES).delete().eq("id",d.dataset.acdel);
-  if(error)return toast("Delete failed: "+error.message);
-  if(a)dropFile(a.media_url);
-  toast("Deleted");load();
-};
 $("#anImg").onchange=e=>{const f=e.target.files[0];$("#anImgName").textContent=f?f.name+" (will be shrunk to 50 KB)":""};
 $("#anPost").onclick=async()=>{
   const title=$("#anTitle").value.trim(),body=$("#anBody").value.trim();
@@ -3545,7 +3511,7 @@ $("#adminList").addEventListener("keydown",e=>{
 /* ---- team and roles (managed by the server; only a Super admin can open this) ---- */
 const ROLE_NAME={super:"Super admin",finance:"Finance (dues, payments, reports)",store:"Store manager (store)",security:"Security officer (security)",adverts:"Publicity (adverts, contacts, announcements)",media:"Media head (activities, website)"};
 /* who may open which tab: the Super admin can open everything */
-const TAB_ROLES={archives:["super","media"],committees:["super"],leadership:["super"],pictures:["super","media"],activities:["super","media"],news:["super","adverts"],contacts:["super","adverts"],adverts:["super","adverts"],newpay:["super"],dues:["super","finance"],store:["super","store"],security:["super","security"],admins:["super"]};
+const TAB_ROLES={archives:["super","media"],committees:["super"],leadership:["super"],pictures:["super","media"],news:["super","adverts"],contacts:["super","adverts"],adverts:["super","adverts"],newpay:["super"],dues:["super","finance"],store:["super","store"],security:["super","security"],admins:["super"]};
 let myRole="super";
 function applyRole(){
   if(myRole==="editor")myRole="media";   /* older name for the media head */
