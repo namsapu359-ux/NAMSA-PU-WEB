@@ -3849,13 +3849,6 @@ function paintGate(){
 }
 $("#gateLogin").onclick=()=>adminEntry();
 $("#gateSite").onclick=()=>hideGate(true);
-(function(){
-  let go=false;
-  try{go=sessionStorage.getItem("namsa_admin_door")==="1"}catch{}
-  window.__gateWanted=go;
-  if(go)showGate();
-  const gl=$("#gateLogo");if(gl)gl.innerHTML='<img src="'+DEFAULT_LOGO+'" alt="NAMSA-PU logo">';
-})();
 function adminTips(role){
   const all=[["🔑","Never share your password or your Google Authenticator code, not even with a friend or another officer."],["🚪","Always sign out when you finish, and never sign in on a public or shared computer."]];
   const by={
@@ -5239,6 +5232,14 @@ $("#adList").onclick=async e=>{
 
 renderBrand();
 load();
+/* open the admin welcome screen only after everything above (holidays included) is ready */
+(function(){
+  let go=false;
+  try{go=sessionStorage.getItem("namsa_admin_door")==="1"}catch{}
+  window.__gateWanted=go;
+  if(go)showGate();
+  const gl=$("#gateLogo");if(gl)gl.innerHTML='<img src="'+DEFAULT_LOGO+'" alt="NAMSA-PU logo">';
+})();
 </script>
 </body>
 </html>
