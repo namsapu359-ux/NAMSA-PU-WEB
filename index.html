@@ -1331,6 +1331,12 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
         <p class="hint" id="locState" style="margin-top:8px"></p>
       </div>
       <div class="panel">
+        <h2>Website status</h2>
+        <p style="color:var(--muted)">Checks the website and shows wrong sign-in attempts and page errors.</p>
+        <div class="row" style="margin:10px 0"><button class="btn" id="statusBtn" type="button" style="flex:none">Check status</button></div>
+        <div id="statusOut" aria-live="polite"></div>
+      </div>
+      <div class="panel">
         <div class="adm-top"><div><h2>CENTRAL SECURITY &amp; CONNECTED PLATFORMS</h2><p style="color:var(--muted)">Every committee website signs students in through this portal. A committee shows <b>Securely Connected</b> only after the server has verified it. Step by step: 1) save the committee's website link in the Committees tab, 2) Configure integration, 3) put the credentials into that committee's Supabase project, 4) Test connection.</p></div></div>
         <div class="statrow" id="secSummary"></div>
         <div class="row" style="margin:0 0 14px"><button class="btn alt" id="secCheck" style="flex:none">Check security service</button></div>
@@ -1657,7 +1663,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
  window.__busy=d=>{n=Math.max(0,n+d);clearTimeout(t);clearTimeout(fs);
   if(n>0){clearTimeout(hideT);t=setTimeout(()=>{shownAt=Date.now();el.classList.add('on')},150);fs=setTimeout(()=>{n=0;el.classList.remove('on')},60000)}else hide()};
  /* quiet background updates (the radar, live code, QR) never show the arrows, only things you tapped */
- const BG=/\/rpc\/(radar_scan|radar_ping|live_code|session_code|qr_token|namsa_save_location|namsa_save_location_status)/;
+ const BG=/\/rpc\/(radar_scan|radar_ping|live_code|session_code|qr_token|namsa_save_location|namsa_save_location_status|namsa_log_event)/;
  const f=window.fetch;
  if(f)window.fetch=function(){let u='';try{const a=arguments[0];u=typeof a==='string'?a:(a&&a.url)||''}catch(e){}
   if(BG.test(u))return f.apply(this,arguments);
@@ -2210,7 +2216,7 @@ async function login(){
     if(/invalid login credentials/i.test(m)){
       const n=+(sget("namsa_fails")||0)+1;sset("namsa_fails",n);
       if(n>=5){sset("namsa_lock",Date.now()+5*60000);sset("namsa_fails",0);return err("Too many attempts. Locked for 5 minutes. Closing this browser tab also clears the lock.")}
-      return err("Incorrect email or password. Use the exact email and password of the user you created in Supabase (Authentication, Users).");
+      logEvent("password","Wrong password for "+email);return err("Incorrect email or password. Use the exact email and password of the user you created in Supabase (Authentication, Users).");
     }
     return err(m+(/confirm/i.test(m)?" In Supabase open Authentication, Users, and confirm this user.":""));
   }
@@ -2267,7 +2273,7 @@ async function verifyMfa(){
     mfaAt="checking your code";
     const {error}=await within(sb.auth.mfa.challengeAndVerify({factorId:mfaStep.factorId,code}));
     if(error){
-      mfaFails++;$("#mfaCode").value="";
+      mfaFails++;$("#mfaCode").value="";logEvent("code","Wrong Google code for "+$("#em").value.trim());
       if(mfaFails>=5){await mfaCancel();return err("Too many wrong codes. Start again.")}
       return err("That code was not accepted: "+error.message);
     }
@@ -4345,6 +4351,31 @@ function renderSecurity(){
     </div></div>`}).join(""):'<div class="empty">No committees yet. Add them in the Committees tab.</div>';
 }
 /* Explains exactly why the security service cannot be used (shown in the Security tab and in the Configure box). */
+/* ---- website status: records wrong sign-ins and page errors, and checks the main services ---- */
+function logEvent(kind,detail){if(sb)sb.rpc("namsa_log_event",{p_kind:kind,p_detail:detail}).then(()=>{},()=>{})}
+let glitches=0;
+function logGlitch(m){if(glitches++<3)logEvent("glitch",String(m))}
+addEventListener("error",e=>{if(e.message)logGlitch(e.message+" (line "+e.lineno+")")});
+addEventListener("unhandledrejection",e=>logGlitch((e.reason&&e.reason.message)||e.reason));
+$("#statusBtn").onclick=async()=>{
+  const out=$("#statusOut"),line=(ok,t)=>`<p>${ok?"✅":"⚠️"} ${esc(t)}</p>`;
+  if(!sb)return out.innerHTML=line(false,"The website is not connected to Supabase.");
+  out.textContent="Checking…";
+  let html="";
+  for(const [name,table] of [["Committees",CONFIG.TABLE],["Leadership",CONFIG.PEOPLE],["Settings",CONFIG.SETTINGS]]){
+    try{const {error}=await within(sb.from(table).select("*").limit(1));html+=line(!error,name+(error?" problem: "+error.message:": working"))}
+    catch(e){html+=line(false,name+" problem: "+e.message)}
+  }
+  try{const r=await within(fetch(CONFIG.SSO_URL+"/health"));html+=line(r.ok,r.ok?"Committee sign-in service: answering":"Committee sign-in service: error "+r.status+". Check Edge Functions, namsa-sso, Logs.")}
+  catch(e){html+=line(false,"Committee sign-in service cannot be reached.")}
+  try{
+    const since=new Date(Date.now()-7*864e5).toISOString();
+    const {data,error}=await within(sb.from("namsa_security_events").select("*").gte("at",since).order("at",{ascending:false}).limit(50));
+    if(error)throw error;
+    html+=`<h3>Last 7 days (newest 50)</h3>`+(data.length?data.map(x=>line(false,new Date(x.at).toLocaleString("en-GB")+" · "+x.detail)).join(""):line(true,"Nothing recorded."));
+  }catch(e){html+=line(false,"Cannot read the records: "+e.message+". Run namsa-website-status.sql in Supabase.")}
+  out.innerHTML=html;
+};
 async function diagnose(){
   let msg,good=false;
   if(location.protocol==="file:")msg="You opened the page as a file on your computer. Open the website from its real address (https://…) and try again.";
