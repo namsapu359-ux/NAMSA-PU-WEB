@@ -2167,13 +2167,17 @@ function paintAuth(){paintGate();
 async function handleAuth(s){
   if(!s||!sb){session=null;paintAuth();return "none"}
   let admin=false;
-  try{const r=await sb.rpc("is_namsa_admin");admin=!r.error&&r.data===true}catch{}
+  mfaAt="checking your admin rights";adminErr="";
+  try{const r=await sb.rpc("is_namsa_admin");admin=!r.error&&r.data===true;if(r.error)adminErr=r.error.message}catch(e){adminErr=e.message}
+  mfaAt="confirming your two-step login";
   if(admin&&ADMIN_MFA&&await aalOf()!=="aal2")admin=false;   /* password alone is not enough: the Google Authenticator code is required */
   if(admin){
     session=s;stu=null;stuToken="";
+    mfaAt="loading your role";
     try{const rr=await sb.rpc("namsa_my_role");myRole=(!rr.error&&rr.data)?String(rr.data):"super"}catch{myRole="super"}
   }
   else{session=null;try{await sb.auth.signOut()}catch{}}
+  mfaAt="opening the admin panel";
   paintAuth();bumpIdle();
   return admin?"admin":"none";
 }
@@ -2219,14 +2223,16 @@ async function finishAdmin(sess){
   await handleAuth(sess);
   if(session){close();toast("Signed in");openAdmin()}
   else{
-    err("This account is not an admin. Students use the Student sign in button.");
+    err(adminErr?"Could not check your admin rights: "+adminErr:"This account is not an admin. Students use the Student sign in button.");
     try{await sb.auth.signOut()}catch{}
     paintAuth();
   }
 }
 /* ---- Google Authenticator (two-step login) for admins ---- */
 const ADMIN_MFA=true;   /* set to false only if you want to switch the Google Authenticator step off */
-let mfaStep=null,mfaFails=0;
+let mfaStep=null,mfaFails=0,mfaAt="",adminErr="";
+/* stop waiting after 25 seconds, so the screen never stays on "Checking…" */
+const within=p=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error("no reply after 25 seconds")),25000)})]).finally(()=>clearTimeout(t))};
 async function aalOf(){try{const {data}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();return data&&data.currentLevel}catch{return null}}
 function mfaUi(on){$("#mfaBox").hidden=!on;$("#pwBox").hidden=on;$("#loginGo").textContent=on?"Verify":"Log in";if(on){$("#mfaCode").value="";setTimeout(()=>$("#mfaCode").focus(),50)}}
 async function mfaCancel(){mfaStep=null;mfaFails=0;mfaUi(false);try{await sb.auth.signOut()}catch{}}
@@ -2252,19 +2258,30 @@ async function startMfa(){
   mfaUi(true);err("");return "wait";
 }
 async function verifyMfa(){
-  const err=m=>$("#loginErr").textContent=m;
+  const err=m=>$("#loginErr").textContent=m,go=$("#loginGo");
   const code=$("#mfaCode").value.replace(/\D/g,"");
+  if(go.disabled)return;
   if(code.length!==6)return err("Type the 6-digit code from Google Authenticator.");
-  err("Checking…");
-  const {error}=await sb.auth.mfa.challengeAndVerify({factorId:mfaStep.factorId,code});
-  if(error){
-    mfaFails++;$("#mfaCode").value="";
-    if(mfaFails>=5){await mfaCancel();return err("Too many wrong codes. Start again.")}
-    return err("That code is not correct. Wait for a new code and try again.");
-  }
-  mfaStep=null;mfaFails=0;mfaUi(false);
-  const {data}=await sb.auth.getSession();
-  await finishAdmin(data.session);
+  err("Checking…");go.disabled=true;
+  try{
+    mfaAt="checking your code";
+    const {error}=await within(sb.auth.mfa.challengeAndVerify({factorId:mfaStep.factorId,code}));
+    if(error){
+      mfaFails++;$("#mfaCode").value="";
+      if(mfaFails>=5){await mfaCancel();return err("Too many wrong codes. Start again.")}
+      return err("That code was not accepted: "+error.message);
+    }
+    err("Code accepted. Opening the admin panel…");
+    await within((async()=>{
+      mfaAt="reading your sign-in";
+      const {data}=await sb.auth.getSession();
+      await finishAdmin(data.session);
+    })());
+    mfaStep=null;mfaFails=0;mfaUi(false);
+  }catch(e){
+    console.error(e);
+    err("Sign-in stopped while "+mfaAt+": "+(e&&e.message||e));
+  }finally{go.disabled=false}
 }
 $("#loginO").addEventListener("click",e=>{if(mfaStep&&e.target.closest("[data-close]"))mfaCancel()});
 $("#mfaCode").addEventListener("keydown",e=>{if(e.key==="Enter")verifyMfa()});
