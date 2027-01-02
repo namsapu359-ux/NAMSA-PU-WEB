@@ -1337,6 +1337,12 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
         <div id="statusOut" aria-live="polite"></div>
       </div>
       <div class="panel">
+        <h2>Login and admin history</h2>
+        <p style="color:var(--muted)">For each committee. Only the Super admin can view or delete it.</p>
+        <div class="row" style="margin:10px 0"><button class="btn" id="histLoad" type="button" style="flex:none">Show history</button></div>
+        <div id="histOut" aria-live="polite"></div>
+      </div>
+      <div class="panel">
         <div class="adm-top"><div><h2>CENTRAL SECURITY &amp; CONNECTED PLATFORMS</h2><p style="color:var(--muted)">Every committee website signs students in through this portal. A committee shows <b>Securely Connected</b> only after the server has verified it. Step by step: 1) save the committee's website link in the Committees tab, 2) Configure integration, 3) put the credentials into that committee's Supabase project, 4) Test connection.</p></div></div>
         <div class="statrow" id="secSummary"></div>
         <div class="row" style="margin:0 0 14px"><button class="btn alt" id="secCheck" style="flex:none">Check security service</button></div>
@@ -1663,7 +1669,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
  window.__busy=d=>{n=Math.max(0,n+d);clearTimeout(t);clearTimeout(fs);
   if(n>0){clearTimeout(hideT);t=setTimeout(()=>{shownAt=Date.now();el.classList.add('on')},150);fs=setTimeout(()=>{n=0;el.classList.remove('on')},60000)}else hide()};
  /* quiet background updates (the radar, live code, QR) never show the arrows, only things you tapped */
- const BG=/\/rpc\/(radar_scan|radar_ping|live_code|session_code|qr_token|namsa_save_location|namsa_save_location_status|namsa_log_event)/;
+ const BG=/\/rpc\/(radar_scan|radar_ping|live_code|session_code|qr_token|namsa_save_location|namsa_save_location_status|namsa_log_event|namsa_log_login|namsa_log_admin)/;
  const f=window.fetch;
  if(f)window.fetch=function(){let u='';try{const a=arguments[0];u=typeof a==='string'?a:(a&&a.url)||''}catch(e){}
   if(BG.test(u))return f.apply(this,arguments);
@@ -3155,7 +3161,7 @@ $("#cfmGo").onclick=async()=>{
   $("#cfmErr").textContent="Verifying…";
   const r=await sso("/authorize",{committee_id:c.id});
   $("#cfmErr").textContent="";
-  if(r.ok&&r.redirect){close();openViewer(c,r.redirect);return}
+  if(r.ok&&r.redirect){sb.rpc("namsa_log_login",{p_committee:String(c.id),p_who:stu?[stu.name,stu.label||stu.id].filter(Boolean).join(" · "):""}).then(()=>{},()=>{});close();openViewer(c,r.redirect);return}
   if(r.reason==="dues")return showPayMessage(num(r.paid,0),num(r.min,50),num(r.full,100));
   if(r.reason==="signin"||r.status===401){close();await doSignOut("Please sign in again");openStudentModal(c);return}
   $("#cfmErr").textContent=r.reason==="not_registered"?"Your email is not on the NAMSA student roster."
@@ -4376,6 +4382,46 @@ $("#statusBtn").onclick=async()=>{
   }catch(e){html+=line(false,"Cannot read the records: "+e.message+". Run namsa-website-status.sql in Supabase.")}
   out.innerHTML=html;
 };
+/* ---- login and admin history for each committee ---- */
+function logAdmin(id,action){sb.rpc("namsa_log_admin",{p_committee:String(id),p_action:action}).then(()=>{},()=>{})}
+let histSel=null;
+const H=()=>sb.from("namsa_history");
+async function showHistory(){
+  const out=$("#histOut");
+  if(myRole!=="super")return out.textContent="Only the Super admin can see this.";
+  out.textContent="Loading…";
+  const count=async(id,type)=>{const r=await H().select("id",{count:"exact",head:true}).eq("committee_id",id).eq("type",type);if(r.error||r.count==null)throw new Error(r.error?r.error.message:"run namsa-history.sql first");return r.count};
+  try{
+    const rows=await Promise.all((list===DEFAULTS?[]:list).map(async c=>{
+      const id=String(c.id),[l,a]=await Promise.all([count(id,"login"),count(id,"admin")]);
+      return `<div class="row" style="margin:6px 0;align-items:center"><b>${esc(c.name)}</b><span>Logins: ${l} · Admin actions: ${a}</span><button class="btn alt" data-hview="${esc(id)}" style="flex:none">View</button></div>`;
+    }));
+    let detail="";
+    if(histSel){
+      const {data,error}=await H().select("*").eq("committee_id",histSel).order("at",{ascending:false}).limit(100);
+      if(error)throw error;
+      const c=list.find(x=>String(x.id)===histSel);
+      detail=`<h3>${esc(c?c.name:histSel)} (newest 100)</h3>`+(data.length?data.map(x=>`<p><label><input type="checkbox" class="hpick" value="${x.id}"> ${esc(new Date(x.at).toLocaleString("en-GB"))} · ${x.type==="login"?"Login":"Admin"} · ${esc(x.who)} · ${esc(x.action)}</label> <button class="btn red" data-hone="${x.id}">Delete</button></p>`).join("")+`<div class="row"><button class="btn red" data-hpicked>Delete selected</button><button class="btn red" data-hcom>Delete all for this committee</button></div>`:"<p>Nothing recorded.</p>");
+    }
+    out.innerHTML=rows.join("")+detail+`<div class="row" style="margin-top:14px"><button class="btn red" data-hall>Delete ALL history (every committee)</button></div>`;
+  }catch(e){out.textContent="Could not load the history: "+e.message}
+}
+$("#histLoad").onclick=showHistory;
+$("#histOut").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b||myRole!=="super")return;
+  const d=b.dataset;
+  if(d.hview){histSel=d.hview;return showHistory()}
+  let q=H().delete({count:"exact"});
+  if(d.hone)q=q.eq("id",d.hone);
+  else if("hpicked" in d){const ids=[...document.querySelectorAll(".hpick:checked")].map(x=>x.value);if(!ids.length)return toast("Tick the records first");q=q.in("id",ids)}
+  else if("hcom" in d)q=q.eq("committee_id",histSel);
+  else if("hall" in d)q=q.gt("id",0);
+  else return;
+  if(!confirm("Delete permanently? This cannot be undone."))return;
+  const {error,count}=await q;
+  toast(error?"Could not delete: "+error.message:count+" record(s) deleted");
+  showHistory();
+});
 async function diagnose(){
   let msg,good=false;
   if(location.protocol==="file:")msg="You opened the page as a file on your computer. Open the website from its real address (https://…) and try again.";
@@ -4442,13 +4488,14 @@ $("#platList").addEventListener("click",async e=>{
     toast("Testing the connection…");
     const r=await sso("/admin/test",{committee_id:tst.dataset.ptest});
     await loadPlatforms();
+    logAdmin(tst.dataset.ptest,"Tested the connection");
     toast(r.ok?"Securely connected: verified by the server":"Verification failed: "+(r.error||"unknown problem"));
   }
   if(tog){
     const p=platforms[tog.dataset.ptoggle];if(!p)return;
     const r=await sso("/admin/set-enabled",{committee_id:tog.dataset.ptoggle,enabled:!p.enabled});
     if(!r.ok)return toast(r.error||"Could not update");
-    toast(p.enabled?"Access disabled":"Access enabled");await loadPlatforms();load();
+    logAdmin(tog.dataset.ptoggle,p.enabled?"Disabled access":"Enabled access");toast(p.enabled?"Access disabled":"Access enabled");await loadPlatforms();load();
   }
 });
 
