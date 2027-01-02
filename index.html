@@ -1458,6 +1458,7 @@ input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#0f5c93}
     <label for="pr">Category</label>
     <select id="pr"><option value="patron">Patron</option><option value="executive" selected>Executive</option><option value="appointee">Appointee</option></select>
     <label for="pn">Full name</label><input type="text" id="pn" maxlength="80">
+    <div id="sidWrap" hidden><label for="pSid">ID number (Patron and executives)</label><input type="text" id="pSid" maxlength="30" autocomplete="off"></div>
     <div id="posWrap"><label for="pp">Position</label><input type="text" id="pp" maxlength="80" list="posList" placeholder="e.g. President">
     <datalist id="posList"></datalist></div>
     <div id="apWrap" hidden>
@@ -2379,7 +2380,8 @@ $("#seedBtn").onclick=async()=>{
 
 /* ---- leadership: add / edit / delete ---- */
 $("#posList").innerHTML=POSITIONS.map(p=>`<option value="${esc(p)}">`).join("");
-const showYr=()=>{const r=$("#pr").value;$("#yrWrap").style.display=r==="patron"?"none":"block";$("#apWrap").hidden=r!=="appointee";$("#posWrap").style.display=r==="appointee"?"none":"block"};
+const needsSid=r=>myRole==="super"&&(r==="patron"||r==="executive");
+const showYr=()=>{const r=$("#pr").value;$("#sidWrap").hidden=!needsSid(r);$("#yrWrap").style.display=r==="patron"?"none":"block";$("#apWrap").hidden=r!=="appointee";$("#posWrap").style.display=r==="appointee"?"none":"block"};
 $("#pr").onchange=showYr;
 function openPerson(p,d){
   d=d||{};
@@ -2387,7 +2389,11 @@ function openPerson(p,d){
   $("#pr").value=p?.role||d.role||"executive";$("#pn").value=p?.name||"";$("#pp").value=p?.position||d.position||"";
   $("#py").value=p?.year_label||d.year||yearsOf()[0]||"";$("#pu").value=p?.photo_url||"";$("#pb").value=p?.bio||"";$("#pa").checked=!!p?.archived;$("#pf").value="";$("#personErr").textContent="";
   $("#yrList").innerHTML=yearsOf().map(y=>`<option value="${esc(y)}">`).join("");
-  fillAp(p);showYr();open("#personO");
+  fillAp(p);
+  if(d.position==="Chief Justice"||/^chief justice$/i.test(p?.position||"")){const b=[...$("#pcom").options].find(o=>/chief justice/i.test(o.value));if(b){$("#pcom").value=b.value;$("#pcrole").value="head"}if(p)$("#pr").value="appointee"}
+  showYr();$("#pSid").value="";
+  if(p&&myRole==="super")sb.from("namsa_exec_ids").select("student_id").eq("person_id",String(p.id)).maybeSingle().then(r=>{if(editingP===p.id&&r.data&&!$("#pSid").value)$("#pSid").value=r.data.student_id});
+  open("#personO");
 }
 $("#addP").onclick=()=>openPerson();
 $("#peopleList").onclick=async e=>{
@@ -2406,6 +2412,8 @@ $("#pSave").onclick=async()=>{
   const name=$("#pn").value.trim(),role=$("#pr").value,year=$("#py").value.trim();
   let file=$("#pf").files[0],url=$("#pu").value.trim();
   if(!name)return err("Enter the person's name.");
+  const sid=normIdx($("#pSid").value);
+  if(needsSid(role)&&!sid&&!$("#pa").checked)return err("Enter their ID number.");
   if(role!=="patron"&&!year)return err("Enter the year of administration, e.g. 2025/2026.");
   if(url&&!safeUrl(url))return err("Photo link must start with https://");
   if(file){
@@ -2424,11 +2432,11 @@ $("#pSave").onclick=async()=>{
   if(bio||people.some(x=>"bio" in x))row.bio=bio;                       /* needs the leadership SQL (bio column) */
   if(editingP){const was=people.find(x=>String(x.id)===String(editingP));if(was&&("archived" in was||$("#pa").checked))row.archived=$("#pa").checked}
   /* a NEW person in a one-person slot (President, Secretary, Head of Appointees ...) moves the earlier holder to past executives */
-  const single=role==="executive"||(role==="appointee"&&row.position.toLowerCase()==="head of appointees");
+  const single=role==="executive"||(role==="appointee"&&row.position.toLowerCase()==="chief justice")||(role==="appointee"&&row.position.toLowerCase()==="head of appointees");
   const olds=!editingP&&single?people.filter(x=>x.role===role&&!x.archived&&x.year_label===row.year_label&&(x.position||"").toLowerCase()===row.position.toLowerCase()).map(x=>x.id):[];
   let error,noCols=false;
   if(!editingP)row.sort_order=people.reduce((m,p)=>Math.max(m,p.sort_order||0),0)+1;
-  const write=async r=>editingP?await sb.from(CONFIG.PEOPLE).update(r).eq("id",editingP):await sb.from(CONFIG.PEOPLE).insert(r);
+  const write=async r=>editingP?await sb.from(CONFIG.PEOPLE).update(r).eq("id",editingP):await sb.from(CONFIG.PEOPLE).insert(r).select("id").single();
   let w=await write(row);
   if(w.error&&/committee/i.test(w.error.message)){noCols=true;const r2={...row};delete r2.committee;delete r2.committee_role;w=await write(r2)}   /* the appointees SQL has not been run yet */
   error=w.error;
@@ -2437,6 +2445,11 @@ $("#pSave").onclick=async()=>{
     if(a.error)toast("Saved, but the earlier holder could not be moved to past executives ("+a.error.message+"). Run the leadership SQL.");
   }
   if(error)return err("Save failed: "+error.message);
+  if(myRole==="super"){
+    const pid=String(editingP||(w.data&&w.data.id));
+    const x=needsSid(role)&&sid?await sb.from("namsa_exec_ids").upsert({person_id:pid,student_id:sid}):await sb.from("namsa_exec_ids").delete().eq("person_id",pid);
+    if(x.error){editingP=pid;return err("The person was saved, but not the ID: "+x.error.message+". Run namsa-executive-ids.sql, then press Save again.")}
+  }
   close();toast(noCols?"Saved, but the committee was not stored. Run namsa-appointees.sql in Supabase first.":"Person saved");load();
 };
 
@@ -4769,7 +4782,7 @@ $("#dlNew").onclick=async()=>{
 };
 
 /* ---- leadership slots (admin) ---- */
-const SLOTS=[["patron","Patron"],["executive","President"],["executive","Vice President"],["executive","Secretary"],["executive","Women's Commissioner"],["executive","Financial Controller"],["executive","PRO"],["executive","Organizer"],["executive","Chief Justice"],["appointee","Head of Appointees"]];
+const SLOTS=[["patron","Patron"],["executive","President"],["executive","Vice President"],["executive","Secretary"],["executive","Women's Commissioner"],["executive","Financial Controller"],["executive","PRO"],["executive","Organizer"],["appointee","Chief Justice"],["appointee","Head of Appointees"]];
 const slotPerson=(role,pos,cur)=>people.find(x=>!x.archived&&x.role===role&&(role==="patron"||x.year_label===cur)&&(x.position||"").toLowerCase()===pos.toLowerCase());
 function renderSlots(){
   if(!session)return;
@@ -4788,7 +4801,8 @@ let lcSig="",lcCur=0,lcTimer=null,lcPaused=false,lcBusy=false;
 function leaderSlides(){
   const cur=yearsOf()[0]||"";
   return [...people.filter(p=>p.role==="patron"&&!p.archived),
-          ...people.filter(p=>!p.archived&&p.role==="executive"&&p.year_label===cur).sort(byRole)];
+          ...people.filter(p=>!p.archived&&p.role==="executive"&&p.year_label===cur).sort(byRole),
+          ...people.filter(p=>!p.archived&&p.role==="appointee"&&p.year_label===cur&&/^chief justice$/i.test(p.position||""))];
 }
 function renderCarousel(){
   const box=$("#leadShow");if(!box)return;
